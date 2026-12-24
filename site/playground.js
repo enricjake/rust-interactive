@@ -33,6 +33,19 @@
         return String(text || '').replace(/\x1b\[[0-9;]*m/g, '');
     }
 
+    // The Playground returns cargo's build log in stderr even on success
+    // ("Compiling … / Finished … / Running `…`"). Strip those progress lines
+    // so the Errors panel only shows real errors/warnings. On failure the
+    // diagnostic lines are kept; only pure progress lines are removed.
+    function filterBuildLog(text) {
+        var progress = /^\s*(Compiling|Checking|Finished|Running|Blocking waiting for file lock|Documenting)\b/;
+        return String(text || '')
+            .split('\n')
+            .filter(function (line) { return !progress.test(line); })
+            .join('\n')
+            .trim();
+    }
+
     function parseTestSummary(text) {
         var m = /test result:\s*(ok|FAILED)\.\s*(\d+) passed;\s*(\d+) failed/.exec(text || '');
         if (!m) return null;
@@ -75,6 +88,7 @@
     var pure = {
         buildExecutePayload: buildExecutePayload,
         stripAnsi: stripAnsi,
+        filterBuildLog: filterBuildLog,
         parseTestSummary: parseTestSummary,
         classify: classify,
         playgroundUrl: playgroundUrl,
@@ -136,7 +150,7 @@
         statusEl.hidden = false;
         statusEl.className = 'rust47-status rust47-' + cls;
         var so = stripAnsi(result && result.stdout);
-        var se = stripAnsi(result && result.stderr);
+        var se = filterBuildLog(stripAnsi(result && result.stderr));
         outEl.hidden = !so;
         errEl.hidden = !se;
         outEl.textContent = so;
@@ -278,12 +292,13 @@
                 }
                 if (kind === 'clippy') {
                     var cout = stripAnsi(result.stdout || '');
-                    var cerr = stripAnsi(result.stderr || '');
+                    var cerr = filterBuildLog(stripAnsi(result.stderr || ''));
                     errEl.hidden = !cerr; errHead.hidden = !cerr;
+                    errHead.textContent = result.success ? 'Warnings' : 'Errors';
                     outEl.hidden = !cout; outHead.hidden = !cout;
                     errEl.textContent = cerr; outEl.textContent = cout;
                     statusEl.className = 'rust47-status ' + ((result.success) ? 'rust47-passed' : 'rust47-failed');
-                    statusEl.textContent = result.success ? (cerr.trim() ? 'Clippy finished (see Errors).' : 'Clippy clean.') : 'Clippy reported problems — see Errors.';
+                    statusEl.textContent = result.success ? (cerr ? 'Clippy finished (see Warnings).' : 'Clippy clean.') : 'Clippy reported problems — see Errors.';
                     statusEl.textContent += ' (' + (result.exitDetail || result.exit_detail || '') + ')';
                     return;
                 }
@@ -291,7 +306,9 @@
                 var cls = c.status === 'passed' || c.status === 'expected_error' ? 'passed' : 'failed';
                 setOutput(outEl, errEl, statusEl, result, cls);
                 outHead.hidden = !stripAnsi(result.stdout);
-                errHead.hidden = !stripAnsi(result.stderr);
+                var visibleErr = filterBuildLog(stripAnsi(result.stderr || ''));
+                errHead.hidden = !visibleErr;
+                errHead.textContent = result.success ? 'Warnings' : 'Errors';
                 statusEl.textContent = c.summary;
                 recordResult(ex, kind, c.status);
             } catch (e) {
