@@ -1,6 +1,6 @@
-# 47 Days of Rust 🦀
+# Rust Interactive 🦀
 
-[![CI](https://github.com/enricjake/30-Days-Rust/actions/workflows/ci.yml/badge.svg)](https://github.com/enricjake/30-Days-Rust/actions/workflows/ci.yml)
+[![CI](https://github.com/enricjake/rust-interactive/actions/workflows/ci.yml/badge.svg)](https://github.com/enricjake/rust-interactive/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Edition 2024](https://img.shields.io/badge/edition-2024-orange.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/)
 
@@ -16,7 +16,7 @@ the Definition of Done, and how mastery is measured. Each day's lesson +
 tasks live in its own `README.md`; quizzes (answers hidden until you expand
 them) live in [`quizzes.md`](quizzes.md).
 
-**Interactive site:** <https://enricjake.github.io/30-Days-Rust/> — the same
+**Interactive site:** <https://enricjake.github.io/rust-interactive/> — the same
 content rendered as an mdBook (searchable; progress-tracker and quiz
 checkboxes persist in your browser). Generated from this repo by
 `scripts/prepare_book.py` + `.github/workflows/pages.yml`; not a separate
@@ -204,7 +204,7 @@ cargo run --manifest-path day-47-capstone-service/Cargo.toml -- --database /tmp/
 ## 6. Repository structure
 
 ```text
-30-Days-Rust/
+rust-interactive/
 ├── README.md               # this guidebook (12-week map + tracker)
 ├── STUDY-GUIDE.md          # Daily Loop, checkpoints, mastery checklist
 ├── CONTRIBUTING.md         # how to add/fix a day; quality gate

@@ -1,5 +1,5 @@
 [book]
-title = "47 Days of Rust"
+title = "Rust Interactive"
 authors = ["Enric Esguerra"]
 language = "en"
 src = "book-src"
@@ -8,7 +8,7 @@ src = "book-src"
 edition = "2024"
 
 [output.html]
-git-repository-url = "https://github.com/enricjake/30-Days-Rust"
+git-repository-url = "https://github.com/enricjake/rust-interactive"
 additional-css = ["custom.css"]
 additional-js = ["custom.js", "playground.js"]
 

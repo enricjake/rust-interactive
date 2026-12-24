@@ -1,7 +1,7 @@
 # Strategic Plan — Optimal Rust Learning Repo
 
 **For:** coding agents executing this plan.
-**Repo:** `30-Days-Rust` — currently a 47-day chronological course. This plan
+**Repo:** `rust-interactive` — currently a 47-day chronological course. This plan
 restructures it into a **12-week / ~57-session course** built around one
 longitudinal project.
 
