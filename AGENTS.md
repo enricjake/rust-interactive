@@ -22,7 +22,8 @@ capstones (Days 41–42 and 46–47).
 - `STUDY-GUIDE.md` — Daily Loop, quality gate, 47-day phase table, mastery checklist, 12-week build/checkpoint rhythm, stuck ladder
 - `quizzes.md` — daily quiz questions + hidden answer key (Days 01–47, `<details>`), free-response on hard days, checkpoint quizzes A/B/C; Day 39 = appendix (optional)
 - `logparse/` — longitudinal project (Phases 1–6 specified in its README; Phase 1 starter in `src/main.rs`, `examples/sample.log`); build days live here, NOT as new `day-XX` dirs
-- `scripts/check_progress.sh` — per-day DoD rollup (`--gate` also runs the quality gate); `scripts/export_anki.sh` — quizzes → Anki TSV
+- `scripts/check_progress.sh` — per-day DoD rollup (`--gate` also runs the quality gate); `scripts/export_anki.sh` — quizzes → Anki TSV; `scripts/prepare_book.py` — generates the mdBook source tree for the Pages site
+- `site/` — mdBook config (`book.toml`, `custom.css/js`); generated `book-src/` + `book/` are gitignored; deployed by `.github/workflows/pages.yml` to https://enricjake.github.io/30-Days-Rust/
 - `.github/workflows/ci.yml` — quality-gate matrix over all `day-*` + `guessing_game` + `logparse` (Day 25 `--workspace`; live servers never started)
 - `LICENSE` (MIT), `CONTRIBUTING.md` — repo license + how to add/fix a day
 - `docs/CURRICULUM-AUDIT.md` — gap analysis, renumbering map, capstone design, WS1 audit results

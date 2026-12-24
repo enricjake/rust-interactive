@@ -1,0 +1,13 @@
+[book]
+title = "47 Days of Rust"
+authors = ["Enric Esguerra"]
+language = "en"
+src = "book-src"
+
+[rust]
+edition = "2024"
+
+[output.html]
+git-repository-url = "https://github.com/enricjake/30-Days-Rust"
+additional-css = ["custom.css"]
+additional-js = ["custom.js"]

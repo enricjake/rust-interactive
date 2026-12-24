@@ -16,6 +16,12 @@ the Definition of Done, and how mastery is measured. Each day's lesson +
 tasks live in its own `README.md`; quizzes (answers hidden until you expand
 them) live in [`quizzes.md`](quizzes.md).
 
+**Interactive site:** <https://enricjake.github.io/30-Days-Rust/> — the same
+content rendered as an mdBook (searchable; progress-tracker and quiz
+checkboxes persist in your browser). Generated from this repo by
+`scripts/prepare_book.py` + `.github/workflows/pages.yml`; not a separate
+source of truth.
+
 ## 1. Who this is for, and how long it really takes
 
 **You should take this course if** you can write a small program in another
