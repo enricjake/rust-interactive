@@ -1,0 +1,12 @@
+2026-12-24T08:00:01 INFO  server started port=8080
+2026-12-24T08:00:03 DEBUG cache warmup complete entries=128
+2026-12-24T08:01:12 WARN  slow request path=/health ms=412
+2026-12-24T08:02:44 ERROR database connection failed host=db1 attempt=1
+2026-12-24T08:03:01 ERROR database connection retry host=db1 attempt=2
+2026-12-24T08:04:20 INFO  request completed path=/tasks status=200 ms=18
+2026-12-24T08:05:59 WARN  disk usage high mount=/data pct=87
+2026-12-24T08:07:31 ERROR request timeout path=/search ms=3000
+2026-12-24T08:09:10 DEBUG gc pause ms=4
+2026-12-24T08:10:45 INFO  heartbeat ok uptime_s=600
+2026-12-24T09:00:00 INFO  scheduled snapshot written bytes=4096
+2026-12-24T09:15:22 WARN  config value deprecated key=legacy.timeout
