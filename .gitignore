@@ -9,3 +9,5 @@ Cargo.lock
 # mdBook generated sources/output (scripts/prepare_book.py)
 site/book-src/
 site/book/
+
+__pycache__/

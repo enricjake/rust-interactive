@@ -22,11 +22,12 @@ capstones (Days 41–42 and 46–47).
 - `STUDY-GUIDE.md` — Daily Loop, quality gate, 47-day phase table, mastery checklist, 12-week build/checkpoint rhythm, stuck ladder
 - `quizzes.md` — daily quiz questions + hidden answer key (Days 01–47, `<details>`), free-response on hard days, checkpoint quizzes A/B/C; Day 39 = appendix (optional)
 - `logparse/` — longitudinal project (Phases 1–6 specified in its README; Phase 1 starter in `src/main.rs`, `examples/sample.log`); build days live here, NOT as new `day-XX` dirs
-- `scripts/check_progress.sh` — per-day DoD rollup (`--gate` also runs the quality gate); `scripts/export_anki.sh` — quizzes → Anki TSV; `scripts/prepare_book.py` — generates the mdBook source tree for the Pages site
-- `site/` — mdBook config (`book.toml`, `custom.css/js`); generated `book-src/` + `book/` are gitignored; deployed by `.github/workflows/pages.yml` to https://enricjake.github.io/30-Days-Rust/
+- `scripts/check_progress.sh` — per-day DoD rollup (`--gate` also runs the quality gate); `scripts/export_anki.sh` — quizzes → Anki TSV; `scripts/prepare_book.py` — generates the mdBook source tree for the Pages site (injects Playground widgets via `scripts/playground_manifest.py`); `scripts/check_starters.py` — CI gate compiling every injected starter; `scripts/verify_playground.py` — manual live check against play.rust-lang.org (never in CI)
+- `site/` — mdBook config (`book.toml`, `custom.css/js` progress+storage, `playground.js` in-page runner); generated `book-src/` + `book/` are gitignored; deployed by `.github/workflows/pages.yml` to https://enricjake.github.io/30-Days-Rust/
 - `.github/workflows/ci.yml` — quality-gate matrix over all `day-*` + `guessing_game` + `logparse` (Day 25 `--workspace`; live servers never started)
 - `LICENSE` (MIT), `CONTRIBUTING.md` — repo license + how to add/fix a day
 - `docs/CURRICULUM-AUDIT.md` — gap analysis, renumbering map, capstone design, WS1 audit results
+- `docs/INTERACTIVE.md` — in-page Playground runner: tiers, persistence schema, fallbacks, self-host path
 - `docs/VERIFICATION.md` — recorded quality-gate results for every day
 - `docs/STRATEGIC-PLAN.md` — the 12-week restructure plan (WS0–WS6)
 - `docs/ERROR-DECODER.md` — E0382/E0502/E0597/E0596/E0277 + Send/Sync + Pin, verified against real rustc output

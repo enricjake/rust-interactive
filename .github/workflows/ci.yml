@@ -90,3 +90,8 @@ jobs:
           else
             cargo test --manifest-path ${{ matrix.project }}/Cargo.toml
           fi
+
+      # Site starters must compile standalone with rustc (docs/INTERACTIVE.md).
+      # Runs once per matrix job; deliberately does NOT call the live Playground.
+      - name: Playground starters compile
+        run: python3 scripts/check_starters.py

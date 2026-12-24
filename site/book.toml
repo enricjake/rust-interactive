@@ -10,4 +10,12 @@ edition = "2024"
 [output.html]
 git-repository-url = "https://github.com/enricjake/30-Days-Rust"
 additional-css = ["custom.css"]
-additional-js = ["custom.js"]
+additional-js = ["custom.js", "playground.js"]
+
+# Built-in mdBook playground buttons are disabled: the custom runner in
+# playground.js handles Run/Test/Clippy/Format for injected exercises instead
+# (the built-in uses the legacy single-shot evaluate.json API).
+[output.html.playground]
+editable = false
+runnable = false
+copyable = true

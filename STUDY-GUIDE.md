@@ -68,7 +68,13 @@ Do the steps **in order**. Timeboxes keep you from yak-shaving.
 3. **Predict & Run — 10 min.** Read the day's `src/main.rs` *without running it*.
    Write down what you think it prints. Then run it:
    `cargo run --manifest-path day-XX-name/Cargo.toml`. Where were you wrong?
-   Wrong predictions are the lesson.
+   Wrong predictions are the lesson. On the website, most foundations days
+   (Days 01–08, 10, 11, 14–17, 22, 27–32, 39) have an inline **Run this day's
+   demo** widget for exactly this step — predict first, then click Run. The
+   widget compiles on play.rust-lang.org (single file, no network/filesystem);
+   project days (minigrep, servers, capstones) always run locally with cargo.
+   See `docs/INTERACTIVE.md`. Your drafts and checkboxes save in the browser;
+   export them from the bottom of this page.
 4. **Do the Tasks — 30 min.** Work through `## Tasks` in the day's README top to
    bottom. Each task has an **Acceptance** line — you are not done until it passes.
    Implement in `src/main.rs` (or the files the README names).
