@@ -1,0 +1,12 @@
+[package]
+name = "day-13-error-engineering"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "inventory"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"

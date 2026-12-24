@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-gate:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - day-01-hello-world
+          - day-02-variables-types
+          - day-03-functions-control-flow
+          - day-04-ownership
+          - day-05-references-borrowing
+          - day-06-slices-evaluation
+          - day-07-structs-methods
+          - day-08-enums-matching
+          - day-09-modules
+          - day-10-collections
+          - day-11-collections-algorithms
+          - day-12-error-handling
+          - day-13-error-engineering
+          - day-14-generics-traits-lifetimes
+          - day-15-idiomatic-traits
+          - day-16-advanced-generics-lifetimes
+          - day-17-testing
+          - day-18-testing-in-depth
+          - day-19-minigrep
+          - day-20-minigrep-refactor
+          - day-21-files-paths-io
+          - day-22-closures-iterators
+          - day-23-cargo-crates
+          - day-24-macros
+          - day-25-cargo-workspaces
+          - day-26-smart-pointers
+          - day-27-concurrency-threads
+          - day-28-shared-state
+          - day-29-oop-features
+          - day-30-patterns-matching
+          - day-31-modern-std-edition
+          - day-32-advanced-unsafe
+          - day-33-web-server-single
+          - day-34-web-server-multithread
+          - day-35-async-tokio
+          - day-36-async-internals
+          - day-37-async-patterns
+          - day-38-tracing-observability
+          - day-39-ffi-wasm
+          - day-40-serde-json
+          - day-41-capstone-design
+          - day-42-capstone-build
+          - day-43-axum-http-service
+          - day-44-sqlx-persistence
+          - day-45-clap-cli
+          - day-46-capstone-service-design
+          - day-47-capstone-service
+          - guessing_game
+          - logparse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --check --manifest-path ${{ matrix.project }}/Cargo.toml
+
+      - name: Clippy
+        run: |
+          if [ "${{ matrix.project }}" = "day-25-cargo-workspaces" ]; then
+            cargo clippy --workspace --all-targets --manifest-path ${{ matrix.project }}/Cargo.toml -- -D warnings
+          else
+            cargo clippy --all-targets --manifest-path ${{ matrix.project }}/Cargo.toml -- -D warnings
+          fi
+
+      # Tests only: demos that listen (Days 33/34/43 --serve, Day 47) are
+      # never started in CI; their tests use in-process/ephemeral ports.
+      - name: Test
+        run: |
+          if [ "${{ matrix.project }}" = "day-25-cargo-workspaces" ]; then
+            cargo test --workspace --manifest-path ${{ matrix.project }}/Cargo.toml
+          else
+            cargo test --manifest-path ${{ matrix.project }}/Cargo.toml
+          fi

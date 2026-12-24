@@ -1,0 +1,6 @@
+[package]
+name = "day-10-collections"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
