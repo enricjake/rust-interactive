@@ -219,8 +219,7 @@ cargo run --manifest-path day-47-capstone-service/Cargo.toml -- --database /tmp/
 │   ├── ERROR-DECODER.md    # E0382/E0502/E0597/E0596/E0277, Send/Sync, Pin
 │   ├── ERROR-JOURNAL.md    # copyable error-journal template
 │   ├── CHEAT-SHEET.md      # one-page reference, every item linked to its day
-│   ├── progress-template.md
-│   └── ENVIRONMENT.md      # dev-environment notes
+│   └── progress-template.md
 ├── logparse/               # longitudinal project (Phases 1-6 in its README)
 │   ├── Cargo.toml          # stdlib-only through Phase 4
 │   ├── examples/sample.log
@@ -381,7 +380,6 @@ per-day README checkboxes automatically.
 
 ## Environment
 
-- **Device:** Juice · **IDE:** VS Code · **Toolchain:** `rustup` (`rustc`, `cargo`)
-- **AI setup:** Continue.dev (OpenRouter, Gemini, Cloudflare Workers AI, OpenCode Zen Free)
+- **Toolchain:** `rustup` (`rustc`, `cargo`, edition 2024)
 - > Use AI for *explanations* and *refactoring suggestions*, not boilerplate.
-  > Fighting the borrow checker manually builds the muscle memory (see `docs/ENVIRONMENT.md`).
+  > Fighting the borrow checker manually builds the muscle memory.

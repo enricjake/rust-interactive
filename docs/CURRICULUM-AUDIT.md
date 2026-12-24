@@ -185,7 +185,7 @@ cargo test --manifest-path day-XX-name/Cargo.toml
 
 Plus `cargo run` for each demo path, a live `curl` run for the HTTP days, and
 `cargo bench --no-run` for Day 18. Days with external crates need network on the
-first build (see `docs/ENVIRONMENT.md`). Results are recorded in
+first build. Results are recorded in
 `docs/VERIFICATION.md`.
 
 ## 7. Remaining risks

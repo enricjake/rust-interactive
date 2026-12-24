@@ -34,7 +34,6 @@ capstones (Days 41–42 and 46–47).
 - `docs/ERROR-JOURNAL.md` — copyable error-journal template (linked from STUDY-GUIDE Daily Loop)
 - `docs/CHEAT-SHEET.md` — one-page reference; every item links to its day
 - `docs/progress-template.md` — copyable date/streak progress tracker
-- `docs/ENVIRONMENT.md` — dev environment notes
 
 ## Commands
 

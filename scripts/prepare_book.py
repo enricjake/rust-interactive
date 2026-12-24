@@ -60,7 +60,7 @@ def main():
         if os.path.exists(p):
             shutil.copy(p, SRC)
     doc_order = ['CHEAT-SHEET.md', 'ERROR-DECODER.md', 'ERROR-JOURNAL.md', 'progress-template.md',
-                 'INTERACTIVE.md', 'VERIFICATION.md', 'CURRICULUM-AUDIT.md', 'STRATEGIC-PLAN.md', 'ENVIRONMENT.md']
+                 'INTERACTIVE.md', 'VERIFICATION.md', 'CURRICULUM-AUDIT.md', 'STRATEGIC-PLAN.md']
     docs_sorted = sorted(docs, key=lambda d: doc_order.index(os.path.basename(d)) if os.path.basename(d) in doc_order else 99)
     lines = ['# Summary', '',
              '- [Welcome](README.md)',
@@ -74,7 +74,7 @@ def main():
              'ERROR-JOURNAL.md': 'Error Journal', 'progress-template.md': 'Progress Template',
              'INTERACTIVE.md': 'Interactive Site & Playground',
              'VERIFICATION.md': 'Verification', 'CURRICULUM-AUDIT.md': 'Curriculum Audit',
-             'STRATEGIC-PLAN.md': 'Strategic Plan', 'ENVIRONMENT.md': 'Environment'}
+             'STRATEGIC-PLAN.md': 'Strategic Plan'}
     for rel in docs_sorted:
         name = names.get(os.path.basename(rel), os.path.basename(rel)[:-3])
         lines.append(f'- [{name}]({rel})')
