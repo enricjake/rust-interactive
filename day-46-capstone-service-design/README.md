@@ -1,6 +1,28 @@
 # Day 46 — Capstone 2, Part 1: Service Design & Data Layer
 
-Phase: Capstone · Time: ~100 min
+Part III — Capstone · Prerequisite: Days 41-43 (axum, sqlx, clap) · Time: ~100 min
+
+> **Part III — Capstone.** You should already know: Days 41-43 (axum, sqlx, clap). New words are defined as they appear.
+> Try-it boxes run in this page; the full project runs on your machine (commands below).
+
+### Warm-up (runs in this page)
+
+```rust,playground
+fn validate(title: &str) -> Result<(), String> {
+    if title.is_empty() {
+        Err(String::from("title required"))
+    } else {
+        Ok(())
+    }
+}
+
+fn main() {
+    println!("{:?}", validate("ship"));
+    println!("{:?}", validate(""));
+}
+```
+**Predict:** What do the two lines print? **What happens:** `Ok(())` then `Err("title required")` — input validation is the data layer's first line of defense in the capstone design.
+
 
 ## Objectives
 

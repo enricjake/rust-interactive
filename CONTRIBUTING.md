@@ -12,7 +12,7 @@ cargo clippy --all-targets --manifest-path <day>/Cargo.toml -- -D warnings
 cargo test --manifest-path <day>/Cargo.toml
 ```
 
-Day 25 is a workspace: add `--workspace` to the clippy and test commands.
+Day 33 is a workspace: add `--workspace` to the clippy and test commands.
 There is no repo-wide workspace, CI config lives in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml), and `target/` /
 `Cargo.lock` are gitignored — never commit them.
@@ -23,7 +23,7 @@ There is no repo-wide workspace, CI config lives in
   **appended** as a new final day or inserted by **renumbering with a full
   cross-reference sweep** (directory names, `package.name`, README commands,
   tracker links, quiz sections). Never leave an out-of-order "recommended
-  after" appendix. (Day 39 is the one deliberate exception: an optional
+  after" appendix. (Day 35 is the one deliberate exception: an optional
   appendix survey, not part of the required sequence — see `README.md`.)
 - Follow the existing pattern: `day-XX-kebab-case-name/` with `Cargo.toml`
   (edition 2024), `src/main.rs`, and a `README.md` containing Objectives,

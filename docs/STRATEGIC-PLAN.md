@@ -59,10 +59,10 @@ Total: ~57 sessions over ~12 weeks at 60–90 min each.
 | 7 | Days 22–25 + Build 4 | Iterators → Cargo → macros → workspaces | Extend minigrep → log-analysis tool |
 | 8 | Days 26–30 + Build 5 + **CHECKPOINT B** | Smart pointers → threads → shared state → OOP → patterns | Parallel file hasher / work-stealing toy |
 | 9–10 | Days 31–38 + Build 6 + **CHECKPOINT C** | Modern std → unsafe → TCP → async internals → tracing | TCP chat → async echo → HTTP fetcher |
-| 11 | Days 40, 42–45 + Build 7 | Serde → capstone-build → axum → sqlx → clap (Day 39 FFI/WASM moves to appendix) | REST API + SQLite |
+| 11 | Days 40, 42–45 + Build 7 | Serde → capstone-build → axum → sqlx → clap (Day 35 FFI/WASM moves to appendix) | REST API + SQLite |
 | 12 | Days 41, 46–47 | Capstone design + full service | `logparse` capstone: HTTP service |
 
-Day 39 (`day-39-ffi-wasm`) moves to an **appendix** — it's a survey that
+Day 35 (`day-35-ffi-wasm`) moves to an **appendix** — it's a survey that
 interrupts production-ecosystem momentum before the capstones. Keep the day;
 relabel as optional/appendix in README, STUDY-GUIDE, quizzes index.
 
@@ -76,7 +76,7 @@ Do them in order within a WS; WSs may run in parallel except where noted.
 | # | Task | Acceptance |
 |---|------|------------|
 | 0.1 | Commit the current working tree: 47-day expansion, artifact cleanup, `docs/STRATEGIC-PLAN.md`. Never commit `target/`/`Cargo.lock`. | `git status` clean |
-| 0.2 | `.github/workflows/ci.yml`: matrix over `day-*` + `guessing_game`; per day run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`. Day 25 uses `--workspace`. Skip live-server demos in CI. | CI green; badge in README |
+| 0.2 | `.github/workflows/ci.yml`: matrix over `day-*` + `guessing_game`; per day run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`. Day 33 uses `--workspace`. Skip live-server demos in CI. | CI green; badge in README |
 | 0.3 | `LICENSE` (MIT) + `CONTRIBUTING.md` (how to add/fix a day, quality gate, PR rules). | Files exist; CONTRIBUTING references AGENTS.md |
 
 ### WS1 — Content audit (parallel with WS0)
@@ -84,7 +84,7 @@ Do them in order within a WS; WSs may run in parallel except where noted.
 | # | Task | Acceptance |
 |---|------|------------|
 | 1.1 | Re-run quality gate on all 47 days; refresh `docs/VERIFICATION.md` (date, toolchain, results). | Table reflects fresh run |
-| 1.2 | README depth audit: every `day-*/README.md` must have Objectives, Pre-read, Demo w/ predicted output, ≥4 Tasks each with Acceptance, Stretch, DoD, Resources. Expand thin days (Day 35 known-thin). | All 47 pass checklist |
+| 1.2 | README depth audit: every `day-*/README.md` must have Objectives, Pre-read, Demo w/ predicted output, ≥4 Tasks each with Acceptance, Stretch, DoD, Resources. Expand thin days (Day 37 known-thin). | All 47 pass checklist |
 | 1.3 | Verify every `--manifest-path` and relative link resolves. | Zero broken paths |
 | 1.4 | Quiz audit: one quiz per day (19/20, 33/34, 41/42 shared); independently re-derive every answer-key entry. | Audit note appended to `docs/CURRICULUM-AUDIT.md` |
 
@@ -113,7 +113,7 @@ it converts isolated daily exercises into one compounding artifact.
 | 2.2 | Phase 2 build-day README + tasks (filters, stats). Starter code = Phase 1 *solution* state minus the feature. | `logparse/README.md`, `logparse/src/` | Tasks have acceptance criteria; starter lacks the feature |
 | 2.3 | Phase 3 build-day: formatter trait + JSON output. | same | `--format json` emits valid JSON-lines |
 | 2.4 | Phase 4 build-day: `--watch` with threads + `Arc<Mutex>`. | same | Appending to a watched file updates counts live |
-| 2.5 | Phase 5 build-day: `--serve` HTTP (raw TCP first — reuse Day 33 patterns; axum version in Phase 6). | same | `curl localhost:PORT/stats` returns JSON |
+| 2.5 | Phase 5 build-day: `--serve` HTTP (raw TCP first — reuse Day 24 patterns; axum version in Phase 6). | same | `curl localhost:PORT/stats` returns JSON |
 | 2.6 | Phase 6 capstone spec: sqlx persistence + clap config + tracing + graceful shutdown (mirrors Day 47 architecture). | `logparse/README.md` | Full spec; depends on Days 43–45 |
 | 2.7 | "Stuck?" escalation ladder in STUDY-GUIDE: compiler → Book → Rustlings → community → AI-with-artifacts; 24-hour rule before asking for solutions. | `STUDY-GUIDE.md` | Section exists |
 
@@ -132,8 +132,8 @@ it converts isolated daily exercises into one compounding artifact.
 |---|------|-------|------------|
 | 3.1 | Rewrite root `README.md` as the study guidebook: (1) who/what/prereqs + honest ~4-month timeline, (2) "The One Big Idea" narrative, (3) mental models taught before syllabus, (4) phase table → 12-week map with build days, (5) how to use repo, (6) learning-map diagram, (7) FAQ + error decoder link, (8) progress tracker, (9) resources. ~400–600 lines. | `README.md` | All 9 sections; every day linked; links resolve |
 | 3.2 | Write `docs/ERROR-DECODER.md`: E0382, E0502, E0597, E0596, E0277 + `Send`/`Sync` and `Pin` confusion — each: meaning, why Rust rejects it, canonical fix, which day teaches it. | `docs/` (new) | Entries verified against real compiler output |
-| 3.3 | Move Day 39 to appendix: update README phase table, STUDY-GUIDE sequence table + weekly rhythm, quizzes.md header note. | README, STUDY-GUIDE, quizzes.md | Day 39 labeled "Appendix (optional)" everywhere; no broken ordering |
-| 3.4 | Add consolidation-day specs: CHECKPOINT A (after Day 16), B (after Day 30), C (after Day 38) — each a README section in the relevant build-day doc: re-do failed tasks, error-journal review, phase quiz redo, one skipped stretch goal. | `logparse/README.md` + STUDY-GUIDE | Three checkpoints defined with concrete activities |
+| 3.3 | Move Day 35 to appendix: update README phase table, STUDY-GUIDE sequence table + weekly rhythm, quizzes.md header note. | README, STUDY-GUIDE, quizzes.md | Day 35 labeled "Appendix (optional)" everywhere; no broken ordering |
+| 3.4 | Add consolidation-day specs: CHECKPOINT A (after Day 29), B (after Day 22), C (after Day 40) — each a README section in the relevant build-day doc: re-do failed tasks, error-journal review, phase quiz redo, one skipped stretch goal. | `logparse/README.md` + STUDY-GUIDE | Three checkpoints defined with concrete activities |
 | 3.5 | Error journal template `docs/ERROR-JOURNAL.md`: table (date, E-code, snippet, what I thought, what compiler said, fix, day ref) + instructions. | `docs/` (new) | Template copyable; linked from STUDY-GUIDE Daily Loop |
 
 ### WS4 — Quiz upgrade
@@ -212,14 +212,14 @@ commit per WS below):
 | WS | Status | Evidence |
 |---|---|---|
 | WS0.1 | Baseline staged state understood (47-day expansion uncommitted); `.gitignore` + root `/static/` artifact exclusion added | `git status` clean *after* the pending commit; no `target/`/`Cargo.lock` additions |
-| WS0.2 | `.github/workflows/ci.yml` (49-project matrix, Day 25 `--workspace`, no live servers) | YAML validated; matrix == on-disk Cargo projects (49). **CI green pending first push** (badge in README) |
+| WS0.2 | `.github/workflows/ci.yml` (49-project matrix, Day 33 `--workspace`, no live servers) | YAML validated; matrix == on-disk Cargo projects (49). **CI green pending first push** (badge in README) |
 | WS0.3 | `LICENSE` (MIT) + `CONTRIBUTING.md` referencing `AGENTS.md` | Files exist |
-| WS1.1 | Fresh gate 2026-12-24: 48/48 projects PASS fmt+clippy+test; demos verified (Day 45 `--help`, guessing_game piped stdin) | `docs/VERIFICATION.md` refreshed same-day |
+| WS1.1 | Fresh gate 2026-12-24: 48/48 projects PASS fmt+clippy+test; demos verified (Day 43 `--help`, guessing_game piped stdin) | `docs/VERIFICATION.md` refreshed same-day |
 | WS1.2 | 47/47 day READMEs pass depth checklist; Days 35/40 expanded (predicted output + Task 5) | audit script output in CURRICULUM-AUDIT §8 |
 | WS1.3 | 338 manifest-paths + 99 links checked, 0 broken | §8 |
-| WS1.4 | Quiz key independently re-derived: 132/132 correct; Day 37 model precision fixed | §8 |
+| WS1.4 | Quiz key independently re-derived: 132/132 correct; Day 39 model precision fixed | §8 |
 | WS2 | `logparse/` Phase 1 starter (fmt/clippy clean, 6 tests, sample run = 3 ERROR matches) + full Phase 1–6 build-day specs, NOT-build list, checkpoints. Assumption: Phases 2–6 are specified tasks (code grows per phase from the learner's Phase 1), per §5.7 starter-state rule | `logparse/README.md`, `examples/sample.log` |
-| WS3 | README rewritten (9 sections, 12-week map, mermaid learning map, FAQ, tracker, badges); `ERROR-DECODER.md` (all snippets compiled live, rustc 1.98.0); `ERROR-JOURNAL.md`; Day 39 appendix everywhere; checkpoints in STUDY-GUIDE §4 + logparse README; stuck ladder in STUDY-GUIDE §6 | §6 of README; STUDY-GUIDE; docs/ |
+| WS3 | README rewritten (9 sections, 12-week map, mermaid learning map, FAQ, tracker, badges); `ERROR-DECODER.md` (all snippets compiled live, rustc 1.98.0); `ERROR-JOURNAL.md`; Day 35 appendix everywhere; checkpoints in STUDY-GUIDE §4 + logparse README; stuck ladder in STUDY-GUIDE §6 | §6 of README; STUDY-GUIDE; docs/ |
 | WS4 | Answers hidden in per-day `<details>` (47 blocks); FR questions Days 04–06, 14–16, 27–28, 35–38 + Checkpoint A/B/C quizzes; `scripts/export_anki.sh` → 150-card valid TSV | `quizzes.md`, `scripts/` |
 | WS5 | `scripts/check_progress.sh` (DoD rollup 184 boxes/47 days; `--gate` runs full gate) + `docs/progress-template.md` linked from README §8 | both run clean |
 | WS6 | Badges in README; `docs/CHEAT-SHEET.md`; AGENTS.md cross-links; fresh-eyes sign-off | CURRICULUM-AUDIT §9 |

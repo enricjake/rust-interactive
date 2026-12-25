@@ -1,87 +1,228 @@
-# Day 08 — Enums & Pattern Matching
+# Day 08 — Enums and matching (Book Ch 6)
 
-Phase: Core types · Book: Ch 6 · Time: ~60 min
+By the end, you can define custom types with `enum`, use `match` to handle each case, and understand that `match` forces you to handle every variant. Time: ~70 minutes. Try-it boxes run in this page — no install needed. The last section takes the same ideas to your own computer.
 
-## Objectives
+## Words you'll learn
 
-- Define `enum LogSeverity` with unit (`Info`, `Warning`) and payload (`Critical(String)`) variants.
-- Dispatch exhaustively with `match` in `handle_log`.
-- Bind payload data (`Critical(subsystem)`) and interpolate it in output.
-- Contrast `match` vs `if let` for single-variant handling.
-- Add a pure `level(&self) -> u8` method and test it.
+| Word | What it means | Tiny example |
+| --- | --- | --- |
+| enum | a type that can be one of several named variants | `enum Color { Red, Green, Blue }` |
+| variant | one of the named kinds an enum can take | `Info`, `Warning` |
+| match | choose a branch based on the value's variant | `match x { ... }` |
+| pattern | the part of a match that captures a value | `LogSeverity::Critical(s)` |
+| discard | ignore a value with `_` | `_` |
+| exhaust | handle every variant so the compiler is happy | `match severity { Info => ..., Warning => ..., Critical => ... }` |
 
-## Pre-read
+## Lesson
 
-- Book Ch 6 (Enums & Matching): <https://doc.rust-lang.org/book/ch06-00-enums.html>
-- Book Ch 6.2 (`match`): <https://doc.rust-lang.org/book/ch06-02-match-control-flow-construct.html>
-- Video: Let's Get Rusty (enums episode): <https://www.youtube.com/@letsgetrusty>
+### 1. Define an enum with variants
 
-## Demo
+An enum lists the possible kinds a value can have. Each kind is a variant.
 
-`cargo run --manifest-path day-08-enums-matching/Cargo.toml` prints:
+```rust,playground
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String), // Carries a specific subsystem message
+}
 
-1. `💡 INFO: System operating normally.` (`LogSeverity::Info`).
-2. `⚠️ WARNING: High resource usage detected.` (`LogSeverity::Warning`).
-3. `🚨 CRITICAL ERROR: Component 'Database' has crashed!`
-   (`LogSeverity::Critical(String::from("Database"))` — payload bound in `match`).
+fn main() {
+    println!("variants: Info, Warning, Critical");
+}
+```
 
-## Tasks
+**Predict:** What three kinds of log messages exist?
 
-### 1. Predict the non-exhaustive-match error
+**What happens:** It prints `variants: Info, Warning, Critical`. The enum lists three variants.
 
-Steps: delete the `Warning` arm, predict the error code, then compile.
+### 2. Use `match` to handle each variant
 
-Acceptance: `cargo build --manifest-path day-08-enums-matching/Cargo.toml` fails with
-`E0004` (non-exhaustive patterns, `Warning` not covered); restoring the arm fixes it.
+`match` checks the value's variant and runs the corresponding block. It ensures you handle every variant, which is why it's safe.
 
-### 2. Add a `Debug(String)` variant
+```rust,playground
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String),
+}
 
-Steps: add `Debug(String)`, handle it in `match` (e.g. `🔧 DEBUG: {msg}`), construct
-one in `main` and pass it to `handle_log`.
+fn handle_log(severity: LogSeverity) {
+    match severity {
+        LogSeverity::Info => {
+            println!("💡 INFO: System operating normally.");
+        }
+        LogSeverity::Warning => {
+            println!("⚠️ WARNING: High resource usage detected.");
+        }
+        LogSeverity::Critical(subsystem) => {
+            println!("🚨 CRITICAL ERROR: Component '{}' has crashed!", subsystem);
+        }
+    }
+}
 
-Acceptance: `cargo run --manifest-path day-08-enums-matching/Cargo.toml` prints all four
-lines including your `DEBUG` line.
+fn main() {
+    handle_log(LogSeverity::Critical(String::from("Database")));
+}
+```
 
-### 3. `if let` for the critical case
+**Predict:** What happens when you pass `Critical(String::from("Database"))`?
 
-Steps: in `main`, add an `if let LogSeverity::Critical(sys) = &log3`-style check that
-prints `escalating {sys}` without touching the other two logs.
+**What happens:** It prints `🚨 CRITICAL ERROR: Component 'Database' has crashed!`.
 
-Acceptance: `cargo run --manifest-path day-08-enums-matching/Cargo.toml` prints the extra
-`escalating Database` line and nothing else changes.
+### 3. Match on an enum in a function
 
-### 4. Payload with data: `Critical { subsystem, code }` (struct variant)
+You can match on an enum inside any function, not just `main`. The compiler checks that all variants are handled.
 
-Steps: convert `Critical(String)` to `Critical { subsystem: String, code: u32 }`,
-update the `match` arm and the `log3` construction.
+```rust,playground
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String),
+}
 
-Acceptance: `cargo run --manifest-path day-08-enums-matching/Cargo.toml` prints
-`Component 'Database'` plus your code (e.g. `#500`).
+fn severity_label(severity: &LogSeverity) -> &'static str {
+    match severity {
+        LogSeverity::Info => "INFO",
+        LogSeverity::Warning => "WARNING",
+        LogSeverity::Critical(_) => "CRITICAL",
+    }
+}
 
-### 5. Test a pure method
+fn main() {
+    println!("{}", severity_label(&LogSeverity::Critical(String::from("Network"))));
+}
+```
 
-Steps: add `impl LogSeverity { fn level(&self) -> u8 }` (`Info=0, Warning=1, Debug=2,
-Critical=3`) and a `#[cfg(test)] mod tests` asserting all levels.
+**Predict:** What string prints for `Critical`?
 
-Acceptance: `cargo test --manifest-path day-08-enums-matching/Cargo.toml` passes
-`assert_eq!(LogSeverity::Info.level(), 0)` through `Critical(..).level() == 3`.
+**What happens:** It prints `CRITICAL`. The `_` means "any value" for the `String` field.
 
-## Stretch
+### 4. A compile error if you forget a variant
 
-- Return `Option<&str>` subsystem accessor (`critical_subsystem`) — `Some` only for `Critical`; test `None` for `Info`.
-- Replace `handle_log` prints with a `fn render(&self) -> String` and assert exact strings in tests.
+If you forget to handle a variant in `match`, the compiler refuses to compile. That's how `match` keeps you safe.
 
-## Definition of Done checklist
+```rust,playground,compile_fail
+```rust,playground
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String),
+}
 
-- [ ] `cargo run --manifest-path day-08-enums-matching/Cargo.toml` shows info/warning/critical lines
-- [ ] `cargo fmt --check --manifest-path day-08-enums-matching/Cargo.toml` clean
-- [ ] `cargo clippy --all-targets --manifest-path day-08-enums-matching/Cargo.toml -- -D warnings` zero warnings
-- [ ] `cargo test --manifest-path day-08-enums-matching/Cargo.toml` all green (your Task 5 tests)
-- [ ] Matching quiz in `quizzes.md` answered (enums, `match`, payloads)
+fn handle_log2(severity: LogSeverity) {
+fn main() {
+    // compile_fail: this will fail because Critical is missing
+}}
+    match severity {
+        LogSeverity::Info => {}
+        LogSeverity::Warning => {}
+        // Critical is missing
+    }
+}
+```
+
+**Predict:** Will this compile?
+
+**What happens:** No output — the compiler stops with error E0004: non-exhaustive patterns. `Critical(String)` is missing, so the program never runs.
+
+## Your turn
+
+1. Write a function `severity_emoji(severity: LogSeverity) -> &'static str` that returns `"💡"` for Info, `"⚠️"` for Warning, and `"🚨"` for Critical. Define the enum yourself in the starter.
+
+```rust,playground
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String),
+}
+
+fn severity_emoji(severity: LogSeverity) -> &'static str {
+    match severity {
+        LogSeverity::Info => "💡",
+        LogSeverity::Warning => "⚠️",
+        LogSeverity::Critical(_) => "🚨",
+    }
+}
+
+fn main() {
+    println!("{}", severity_emoji(LogSeverity::Info));
+}
+```
+
+**Check:** After your fix, `main` prints `💡`.
+
+2. Add tests for `severity_label` checking all three variants produce the correct label. Define the enum in the starter.
+
+```rust,playground,tests
+enum LogSeverity {
+    Info,
+    Warning,
+    Critical(String),
+}
+
+fn severity_label(severity: &LogSeverity) -> &'static str {
+    match severity {
+        LogSeverity::Info => "INFO",
+        LogSeverity::Warning => "WARNING",
+        LogSeverity::Critical(_) => "CRITICAL",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn labels_are_correct() {
+        assert_eq!(severity_label(&LogSeverity::Info), "INFO");
+        assert_eq!(severity_label(&LogSeverity::Warning), "WARNING");
+        assert_eq!(severity_label(&LogSeverity::Critical(String::from("x"))), "CRITICAL");
+    }
+}
+```
+
+**Check:** After your fix, `cargo test` passes the test.
+
+## Take it to your machine
+
+Run the full project locally:
+
+```sh
+cargo run --manifest-path day-08-enums-matching/Cargo.toml
+cargo test --manifest-path day-08-enums-matching/Cargo.toml
+cargo fmt --check --manifest-path day-08-enums-matching/Cargo.toml
+cargo clippy --all-targets --manifest-path day-08-enums-matching/Cargo.toml -- -D warnings
+```
+
+Now do these steps in `src/main.rs`:
+
+1. Add an enum `LogSeverity` with variants `Info`, `Warning`, `Critical(String)`. Done when `cargo test` passes.
+2. Write a `match` that handles all variants and prints a message for each. Done when `cargo run` prints messages.
+3. Write a `severity_label` function that returns the string label for each variant. Done when `cargo test` passes.
+4. Intentionally remove one variant from a `match` to see the compiler error E0004. Done when you read the error text.
+
+## Recap
+
+- Now you can define an enum with several named variants.
+- Now you can use `match` to run different code per variant.
+- Now you can capture extra data from variants like `Critical(String)`.
+- Now you know `match` requires every variant to be handled.
+
+## Definition of Done
+
+- [ ] Every Try-it box runs; the compile-fail box shows E0004 as expected
+- [ ] Both Your turn exercises print their Check outputs
+- [ ] `cargo run --manifest-path day-08-enums-matching/Cargo.toml` prints the full demo
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` are green for this day
+- [ ] Day 08 quiz in `quizzes.md` answered
+- [ ] Day 08 checked off in your progress tracker
 
 ## Resources
 
-- Rust Book Ch 6: <https://doc.rust-lang.org/book/ch06-00-enums.html>
-- `Option` / `Result` enums: <https://doc.rust-lang.org/std/option/enum.Option.html>
-- Rustlings (enums): <https://github.com/rust-lang/rustlings>
-- Exercism Rust track: <https://exercism.org/tracks/rust>
+- Book Ch 6 (Enums and Pattern Matching): <https://doc.rust-lang.org/book/ch06-00-enums.html> — Read this section; the lesson follows the same order.
+- Explanations and examples are written for this course and follow *The Rust Programming Language* (Steve Klabnik & Carol Nichols), freely available under CC BY-SA 4.0 — see the link above.
+- Book Ch 6.2 (The match Control Flow Operator): <https://doc.rust-lang.org/book/ch06-02-match.html>
+
+## Stretch (optional)
+
+- Add a `None` variant to `LogSeverity` and handle it in `match`.
+- Write a function that converts a `LogSeverity` to its emoji and prints it.

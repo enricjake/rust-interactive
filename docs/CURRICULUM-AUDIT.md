@@ -18,7 +18,7 @@ It was **not sufficient as a full Rust course**. Three structural gaps remained:
    `Cow`, let-chains) were either absent or mentioned in one line.
 2. **Engineering gaps.** Integration/doc/property tests, benchmarks, workspaces,
    features, build scripts, CI, and dependency auditing were missing. The old
-   Day 17 tested only unit tests inside one file; the old Day 23 described Cargo
+   Day 13 tested only unit tests inside one file; the old Day 17 described Cargo
    but never built a workspace.
 3. **Ecosystem gaps.** The course shipped a CLI and a TCP server, but never used
    the crates real Rust services are built from: `thiserror`/`anyhow`, `clap`,
@@ -50,13 +50,13 @@ added at the end. Nothing was left as an optional appendix.
 | 5 Structs | 07 | Good | — |
 | 6 Enums / `match` | 08 | Good | — |
 | 7 Modules | 09 | Good | — |
-| 8 Collections | 10–11 | Good | Day 11 adds `VecDeque`, `BTreeMap`, `HashSet`, `BinaryHeap`, `Cow`, slice algorithms |
-| 9 Errors | 12–13 | Good | Day 13 adds `thiserror`/`anyhow` and source chains |
-| 10 Generics/traits/lifetimes | 14–16 | Deep | Day 15 conversions/operators; Day 16 GATs, HRTB, variance, const generics, object safety |
-| 11 Testing | 17–18 | Deep | Day 18 integration/doc/property tests + Criterion benches |
-| 12 minigrep | 19–21 | Good | Day 21 adds `Path`/`PathBuf`, buffered I/O, atomic writes, `regex`/`chrono` |
+| 8 Collections | 10–11 | Good | Day 26 adds `VecDeque`, `BTreeMap`, `HashSet`, `BinaryHeap`, `Cow`, slice algorithms |
+| 9 Errors | 12–13 | Good | Day 27 adds `thiserror`/`anyhow` and source chains |
+| 10 Generics/traits/lifetimes | 14–16 | Deep | Day 28 conversions/operators; Day 29 GATs, HRTB, variance, const generics, object safety |
+| 11 Testing | 17–18 | Deep | Day 30 integration/doc/property tests + Criterion benches |
+| 12 minigrep | 19–21 | Good | Day 31 adds `Path`/`PathBuf`, buffered I/O, atomic writes, `regex`/`chrono` |
 | 13 Closures/iterators | 22 | Good | — |
-| 14 Cargo | 23–25 | Deep | Day 24 macros; Day 25 workspace, features, `build.rs`, profiles |
+| 14 Cargo | 23–25 | Deep | Day 32 macros; Day 33 workspace, features, `build.rs`, profiles |
 | 15 Smart pointers | 26 | Good | — |
 | 16 Concurrency | 27–28 | Good | — |
 | 17 OOP / trait objects | 29 | Good | — |
@@ -84,7 +84,7 @@ added at the end. Nothing was left as an optional appendix.
 | `VecDeque`, `BinaryHeap`, `BTreeMap`, `HashSet`, `Cow`, slice algorithms | The Book's collection chapter is deliberately shallow | **11** |
 | `Path`/`PathBuf`, `read_dir`, buffered I/O, atomic writes | Every real CLI touches the filesystem | **21** |
 | `OnceLock`, `LazyLock`, `Cow`, `Box<str>`, let-chains, `#[expect]`, Edition 2024 changes | The repo targets edition 2024 but never taught it | **31** |
-| `Future`, `Pin`, `Poll`, `Stream`, async traits, cancellation safety | Day 35 uses `async` without explaining the machinery | **36** |
+| `Future`, `Pin`, `Poll`, `Stream`, async traits, cancellation safety | Day 37 uses `async` without explaining the machinery | **36** |
 
 ### 4.2 Engineering — **high severity**
 
@@ -184,7 +184,7 @@ cargo test --manifest-path day-XX-name/Cargo.toml
 ```
 
 Plus `cargo run` for each demo path, a live `curl` run for the HTTP days, and
-`cargo bench --no-run` for Day 18. Days with external crates need network on the
+`cargo bench --no-run` for Day 30. Days with external crates need network on the
 first build. Results are recorded in
 `docs/VERIFICATION.md`.
 
@@ -196,7 +196,7 @@ first build. Results are recorded in
 - **Crate drift.** Versions are pinned to the major versions available at audit
   time; `Cargo.lock` is gitignored, so a future `cargo build` may pull newer
   minor versions. The code avoids unstable APIs.
-- **Async is still hard.** Day 36 explains the machinery but does not build an
+- **Async is still hard.** Day 38 explains the machinery but does not build an
   executor from scratch; that remains a stretch goal, not a requirement.
 - **No database other than SQLite.** Deliberate: SQLite is the only one that
   runs with zero setup in this repo.
@@ -218,7 +218,7 @@ first build. Results are recorded in
   re-derived from question text and compared to the key: **132/132
   correct**, despite the key's heavy `b` skew. Structure clean (3 per
   section; 19/20, 33/34, 41/42 shared). One imprecision found and fixed:
-  the Day 37 free-response model answer now states the work-boundary
+  the Day 39 free-response model answer now states the work-boundary
   discipline explicitly (awaiting handles proves tasks *ended*; the
   boundary check is what proves in-flight work *finished*).
 
@@ -233,7 +233,7 @@ stated numbers).
 
 Fixes applied during this review:
 
-- Removed a duplicate Day 39 tracker entry; Day 39 is labelled
+- Removed a duplicate Day 35 tracker entry; Day 35 is labelled
   "Appendix — optional" consistently in README (§4, tracker), STUDY-GUIDE
   (intro, sequence table, phase table), and `quizzes.md` (heading + intro).
 - Free-response quiz questions were initially all inserted before the

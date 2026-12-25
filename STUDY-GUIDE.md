@@ -11,7 +11,7 @@ it is designed from *The Rust Programming Language* (the Book),
 The course is now **one linear sequence**: Days 01–47, plus `logparse` build
 days (see §4) interleaved after each learning wall. The deep dives are not an
 optional appendix — they sit between the Book chapters where they belong, and the
-course ends with two capstones. The one deliberate exception is **Day 39
+course ends with two capstones. The one deliberate exception is **Day 35
 (FFI/WASM)**: a survey relabelled **Appendix (optional)**, off the required
 path so it doesn't interrupt production-ecosystem momentum before the
 capstones. Do it after Week 10 if you want it; the sequence works without it.
@@ -31,7 +31,7 @@ capstones. Do it after Week 10 if you want it; the sequence works without it.
 Each day is a **standalone Cargo project**: `day-XX-name/` with `Cargo.toml`,
 `src/main.rs`, and its own `README.md` (lesson + tasks + acceptance criteria).
 There is no shared workspace; open/run one day at a time. The single exception is
-**Day 25**, which is itself a two-crate workspace (`day-25-cargo-workspaces` +
+**Day 33**, which is itself a two-crate workspace (`day-33-cargo-workspaces` +
 `core/`) so you can learn workspace mechanics.
 
 ### The sequence at a glance
@@ -110,10 +110,10 @@ delete the file and rewrite the core idea from memory.
 
 - **Days 1–6, 8–12, …**: learn new material with the Daily Loop.
 - **Day 6**: Week-1 evaluation — redo any failed task from Days 01–05.
-- **Day 17**: testing checkpoint — re-do the previous week's exercises with tests
+- **Day 13**: testing checkpoint — re-do the previous week's exercises with tests
   written first.
-- **Days 41–42**: Capstone 1. Day 41 = design + scaffold (read its ADR!),
-  Day 42 = persistence + polish. No new concepts — synthesis only.
+- **Days 41–42**: Capstone 1. Day 44 = design + scaffold (read its ADR!),
+  Day 45 = persistence + polish. No new concepts — synthesis only.
 - **Days 43–45**: production block. Do 43 → 44 → 45 in order; each builds
   vocabulary the next one uses.
 - **Days 46–47**: Capstone 2. Day 46 = config + data layer; Day 47 = HTTP service.
@@ -131,13 +131,13 @@ extend your previous phase's end-state:
 | When | Build / checkpoint | Concrete activities |
 |---|---|---|
 | After Day 07 (Weeks 1–2) | Build 1 — logparse P1 (args + count) | Phase-1 tasks; sample-log run reproduces 3 `ERROR` matches |
-| After Day 16 (Weeks 3–4) | Build 2 — logparse P2 (filters + `Stats`) | `--since`/`--until`, `--level`; stats numbers asserted in tests |
-| **After Day 16 / Week 5** | **CHECKPOINT A** (lifetimes) | Re-do failed Day 04–06 tasks *from memory*; review every `ERROR-JOURNAL` entry; redo Days 14–16 quizzes incl. Checkpoint A free-response; complete one skipped Stretch goal; rebuild `logparse` P2 stats from your journal only |
-| After Day 25 (Week 6) | Build 3 — logparse P3 (formatters) | Formatter trait; `--format json` lines parse as JSON |
-| After Day 30 (Week 7) | Build 4 — logparse P4 (`--watch`) | Tail thread + `Arc<Mutex<Stats>>` + `mpsc` printer; live-append test |
-| **After Day 30 / Week 8** | **CHECKPOINT B** (concurrency) | Rebuild Day 20 minigrep from `cargo new` in <1 h; redo Days 27–28 quizzes + Checkpoint B; journal review focused on `Send`/`Sync` entries vs `ERROR-DECODER`; one skipped Stretch |
-| After Day 38 (Weeks 9–10) | Build 5 — logparse P5 (`--serve`) | Raw-TCP `/stats` + `/lines?n=`; `curl` acceptance in the phase README |
-| **After Day 38 / Week 10** | **CHECKPOINT C** (async) | On paper: convert one blocking piece (`--watch` tail or serve loop) to async — justify *or reject* async with Day 35–37 vocabulary (`poll`/`Pin`/`Waker`, `Send` across `.await`, cancellation safety); redo Days 35–38 quizzes + Checkpoint C; journal review `Pin`/E0277 entries |
+| After Day 29 (Weeks 3–4) | Build 2 — logparse P2 (filters + `Stats`) | `--since`/`--until`, `--level`; stats numbers asserted in tests |
+| **After Day 29 / Week 5** | **CHECKPOINT A** (lifetimes) | Re-do failed Day 04–06 tasks *from memory*; review every `ERROR-JOURNAL` entry; redo Days 14–16 quizzes incl. Checkpoint A free-response; complete one skipped Stretch goal; rebuild `logparse` P2 stats from your journal only |
+| After Day 33 (Week 6) | Build 3 — logparse P3 (formatters) | Formatter trait; `--format json` lines parse as JSON |
+| After Day 22 (Week 7) | Build 4 — logparse P4 (`--watch`) | Tail thread + `Arc<Mutex<Stats>>` + `mpsc` printer; live-append test |
+| **After Day 22 / Week 8** | **CHECKPOINT B** (concurrency) | Rebuild Day 15 minigrep from `cargo new` in <1 h; redo Days 27–28 quizzes + Checkpoint B; journal review focused on `Send`/`Sync` entries vs `ERROR-DECODER`; one skipped Stretch |
+| After Day 40 (Weeks 9–10) | Build 5 — logparse P5 (`--serve`) | Raw-TCP `/stats` + `/lines?n=`; `curl` acceptance in the phase README |
+| **After Day 40 / Week 10** | **CHECKPOINT C** (async) | On paper: convert one blocking piece (`--watch` tail or serve loop) to async — justify *or reject* async with Day 37–37 vocabulary (`poll`/`Pin`/`Waker`, `Send` across `.await`, cancellation safety); redo Days 35–38 quizzes + Checkpoint C; journal review `Pin`/E0277 entries |
 | Weeks 11–12 | Days 40, 42–45 then 41, 46–47 | logparse Capstone (Build 6): sqlx persistence, clap/toml config, `tracing`, graceful shutdown — mirrors Days 46–47 architecture |
 
 ## 5. Spaced repetition (the mastery multiplier)
@@ -146,7 +146,7 @@ Rust's hard parts (lifetimes, `Send`/`Sync`, iterators) need revisits:
 
 - **+1 day**: re-run yesterday's demo from memory (`cargo run`, explain output aloud).
 - **+7 days**: redo the phase quiz + one Stretch goal you skipped.
-- **+30 days**: rebuild the Day 42 capstone from `cargo new` without looking.
+- **+30 days**: rebuild the Day 45 capstone from `cargo new` without looking.
   Then rebuild the Day 47 service from an empty directory.
 
 ## 6. Rules that prevent common stalls
@@ -156,7 +156,7 @@ Rust's hard parts (lifetimes, `Send`/`Sync`, iterators) need revisits:
    then the Book, then AI. Copy-pasted fixes evaporate; fought-for fixes stick.
 3. **Smallest change that answers the error.** Fix one `error` at a time, top-down.
 4. **Borrow before you clone.** Every `.clone()` needs a comment-worthy reason
-   until Day 26 (smart pointers) — then revisit your old clones.
+   until Day 18 (smart pointers) — then revisit your old clones.
 5. **Tests are the spec.** If a task says "add a test", write the test *first*,
    watch it fail, then implement (Days 17–18 drill this).
 6. **Ask for help with artifacts.** A failing `cargo test` output + the smallest
@@ -187,28 +187,28 @@ log the error in `docs/ERROR-JOURNAL.md` whatever the outcome.
 
 ```sh
 # Run one day (from repo root)
-cargo run --manifest-path day-14-generics-traits-lifetimes/Cargo.toml
-cargo test --manifest-path day-17-testing/Cargo.toml
-cargo test --manifest-path day-17-testing/Cargo.toml -- --nocapture
+cargo run --manifest-path day-12-generics-traits-lifetimes/Cargo.toml
+cargo test --manifest-path day-13-testing/Cargo.toml
+cargo test --manifest-path day-13-testing/Cargo.toml -- --nocapture
 
 # Quality gate (replace <day> with the day dir)
 cargo fmt --manifest-path <day>/Cargo.toml
 cargo clippy --all-targets --manifest-path <day>/Cargo.toml -- -D warnings
 
 # minigrep days (19/20)
-cargo run --manifest-path day-19-minigrep/Cargo.toml -- frog /tmp/day19_poem.txt
-IGNORE_CASE=1 cargo run --manifest-path day-20-minigrep-refactor/Cargo.toml -- FROG /tmp/day20_poem.txt
+cargo run --manifest-path day-14-minigrep/Cargo.toml -- frog /tmp/day19_poem.txt
+IGNORE_CASE=1 cargo run --manifest-path day-15-minigrep-refactor/Cargo.toml -- FROG /tmp/day20_poem.txt
 
 # Servers (Days 33, 34, 43) — demos print without serving; pass --serve to listen
-cargo run --manifest-path day-33-web-server-single/Cargo.toml -- --serve
-cargo run --manifest-path day-43-axum-http-service/Cargo.toml -- --serve
+cargo run --manifest-path day-24-web-server-single/Cargo.toml -- --serve
+cargo run --manifest-path day-41-axum-http-service/Cargo.toml -- --serve
 
 # Ecosystem / capstone commands
-cargo test --manifest-path day-18-testing-in-depth/Cargo.toml      # unit + integration + doc + proptest
-cargo bench --manifest-path day-18-testing-in-depth/Cargo.toml --no-run
-cargo run --manifest-path day-25-cargo-workspaces/Cargo.toml --features verbose
-cargo test --workspace --manifest-path day-25-cargo-workspaces/Cargo.toml
-RUST_LOG=trace cargo run --manifest-path day-38-tracing-observability/Cargo.toml
+cargo test --manifest-path day-30-testing-in-depth/Cargo.toml      # unit + integration + doc + proptest
+cargo bench --manifest-path day-30-testing-in-depth/Cargo.toml --no-run
+cargo run --manifest-path day-33-cargo-workspaces/Cargo.toml --features verbose
+cargo test --workspace --manifest-path day-33-cargo-workspaces/Cargo.toml
+RUST_LOG=trace cargo run --manifest-path day-40-tracing-observability/Cargo.toml
 cargo run --manifest-path day-47-capstone-service/Cargo.toml -- --database /tmp/tasks.db
 
 # Explain any compiler error code
@@ -224,14 +224,14 @@ rustc --explain E0382
 | Second perspective + exercises | [Comprehensive Rust](https://google.github.io/comprehensive-rust/) |
 | Video explainer | [Let's Get Rusty](https://www.youtube.com/@letsgetrusty) |
 | Extra practice problems | [Exercism Rust](https://exercism.org/tracks/rust), [Rust by Example](https://doc.rust-lang.org/rust-by-example/) |
-| Idiomatic APIs (Day 15) | [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) |
-| Macros (Day 24) | [The Little Book of Rust Macros](https://veykril.github.io/tlborm/) |
+| Idiomatic APIs (Day 28) | [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) |
+| Macros (Day 32) | [The Little Book of Rust Macros](https://veykril.github.io/tlborm/) |
 | Cargo & workspaces (Days 23, 25) | [The Cargo Book](https://doc.rust-lang.org/cargo/) |
-| Testing (Day 18) | [proptest](https://proptest-rs.github.io/proptest/intro.html), [Criterion](https://bheisler.github.io/criterion.rs/book/criterion_rs.html) |
+| Testing (Day 30) | [proptest](https://proptest-rs.github.io/proptest/intro.html), [Criterion](https://bheisler.github.io/criterion.rs/book/criterion_rs.html) |
 | Async (Days 35–37) | [Tokio tutorial](https://tokio.rs/tokio/tutorial), [Async Book](https://rust-lang.github.io/async-book/) |
-| Serialization (Day 40) | [Serde docs](https://serde.rs/) |
+| Serialization (Day 36) | [Serde docs](https://serde.rs/) |
 | Web/persistence/observability/CLI (Days 43–45) | [axum](https://docs.rs/axum/latest/axum/), [sqlx](https://github.com/launchbadge/sqlx), [tracing](https://docs.rs/tracing/latest/tracing/), [clap](https://docs.rs/clap/latest/clap/) |
-| Edition 2024 (Day 31) | [Edition Guide](https://doc.rust-lang.org/edition-guide/rust-2024/index.html) |
+| Edition 2024 (Day 34) | [Edition Guide](https://doc.rust-lang.org/edition-guide/rust-2024/index.html) |
 | Reference | [std docs](https://doc.rust-lang.org/std/), [Rustonomicon](https://doc.rust-lang.org/nomicon/) (Days 32, 39 only) |
 
 ## 9. How mastery is measured here
@@ -239,21 +239,21 @@ rustc --explain E0382
 You have mastered the repo when, **without references**, you can:
 
 1. Explain ownership, borrowing, and lifetimes with a self-drawn diagram.
-2. Build the Day 20 minigrep from `cargo new` in under an hour, tested.
-3. Implement the Day 34 thread pool from memory and explain every `Arc`/`Mutex`.
-4. Convert a blocking Day 33 handler into Day 35 async and justify the choice.
-5. Extend the Day 42 capstone (new subcommand + migration of the JSON store)
+2. Build the Day 15 minigrep from `cargo new` in under an hour, tested.
+3. Implement the Day 25 thread pool from memory and explain every `Arc`/`Mutex`.
+4. Convert a blocking Day 24 handler into Day 37 async and justify the choice.
+5. Extend the Day 45 capstone (new subcommand + migration of the JSON store)
    with tests, clippy-clean, on the first try.
 6. Implement `FromStr`, `Display`, `From`/`TryFrom`, and one operator trait for a
    domain type, then use it behind `impl Trait` without extra bounds.
 7. Write a `macro_rules!` with repetition and a compile-fail case; explain why
    proc macros need their own crate.
 8. Convert a single-crate project into a workspace with a feature flag, a
-   `build.rs`, and shared `[workspace.dependencies]` (Day 25).
+   `build.rs`, and shared `[workspace.dependencies]` (Day 33).
 9. Explain `Future::poll`/`Pin`/`Waker`, then build a bounded worker pool with
    `mpsc`, `Semaphore`, `JoinSet`, and a `watch` shutdown signal (Days 36–37).
 10. Explain the Day 46 layering (config → store → HTTP), then add a route to
-    Day 43's `axum` service, persist it with Day 44's `sqlx`, log it with Day 38's
-    `tracing`, and expose it through Day 45's `clap` config — the Day 47 capstone.
+    Day 41's `axum` service, persist it with Day 42's `sqlx`, log it with Day 40's
+    `tracing`, and expose it through Day 43's `clap` config — the Day 47 capstone.
 
 Good luck, Rustacean. 🦀

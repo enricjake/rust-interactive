@@ -1,75 +1,171 @@
-# Day 02 — Variables, Mutability & Data Types
+# Day 02 — Variables and types (Book Ch 3.1)
 
-Phase: Foundations · Book: Ch 3.1–3.2 · Time: ~45 min
+By the end, you can name the different kinds of values Rust can hold, and change a value safely with shadowing. Time: ~70 minutes. Try-it boxes run in this page — no install needed. The last section takes the same ideas to your own computer.
 
-## Objectives
+## Words you'll learn
 
-- Distinguish `let`, `let mut`, shadowing, and `const`.
-- Name and use scalar types (`int` / `float` / `bool` / `char`) with annotations.
-- Use compound types (tuple / array) and destructure tuples.
-- Access arrays safely via `Option` and parse strings via `Result`.
+| Word | What it means | Tiny example |
+| --- | --- | --- |
+| variable | a name bound to a value | `let x = 5;` |
+| mutability | whether a value can change | `let mut n = 1;` |
+| shadowing | creating a new variable that reuses an old name | `let x = x + 1;` |
+| const | a fixed value set at compile time | `const HOURS: u32 = 3;` |
+| integer | whole number type | `i32`, `u8` |
+| float | decimal number type | `f64` |
+| bool | true or false | `true`, `false` |
+| char | single character | `'a'` |
+| tuple | fixed group of values in one | `(1, 2.5, 'a')` |
+| array | fixed list of one type | `[1, 2, 3]` |
 
-## Pre-read
+## Lesson
 
-- Book Ch 3.1 (Variables & Mutability): <https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html>
-- Book Ch 3.2 (Data Types): <https://doc.rust-lang.org/book/ch03-02-data-types.html>
+### 1. Shadowing a variable
 
-## Demo
+A variable is a name bound to a value. When you write `let x = 5;` you make `x` hold the number 5. If you write `let x = x + 1;` you create a *new* variable with the same name, shadowing (covering over) the old one.
 
-`cargo run --manifest-path day-02-variables-types/Cargo.toml` prints:
+```rust,playground
+fn main() {
+    let x = 5;
+    let x = x + 1;
+    let x = x * 2;
+    println!("x is {}", x);
+}
+```
 
-1. Immutable vs `mut` bindings.
-2. `shadowing_chain()` result (12) + a type-changing shadow (`"   "` → `3`).
-3. `const THREE_HOURS_IN_SECONDS` vs runtime `let`.
-4. Scalar samples, tuple destructure, array first/len.
-5. Safe access `Some(30)` / `None` and parse `"42"` → `Ok` / `"forty-two"` → `Err`.
+**Predict:** What number prints?
 
-## Tasks
+**What happens:** It prints `x is 12`. Each `let` made a new `x`: 5, then 6, then 12. The old values are covered, not changed.
 
-### 1. Shadowing chain
+### 2. `const` for fixed values
 
-Steps: implement `shadowing_chain()` with three successive `let x` shadows (`5 → +1 → *2`).
+A `const` is a value set at compile time, before the program runs. It is always immutable and must have its type written out. Convention names them in SCREAMING_SNAKE_CASE.
 
-Acceptance: `cargo test --manifest-path day-02-variables-types/Cargo.toml` passes `shadowing_chain_yields_twelve` (`assert_eq!(shadowing_chain(), 12)`).
+```rust,playground
+const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
 
-### 2. `const` vs `let`
+fn main() {
+    let hours = 2;
+    let seconds = hours * 60 * 60;
+    println!("const = {}", THREE_HOURS_IN_SECONDS);
+    println!("let   = {}", seconds);
+}
+```
 
-Steps: keep `const THREE_HOURS_IN_SECONDS: u32`; implement `const_vs_let(hours)` returning `(const, hours*3600)`.
+**Predict:** What two numbers print?
 
-Acceptance: `cargo test` passes `const_vs_let_runtime_scales` (`assert_eq!(const_vs_let(2), (10_800, 7_200))`).
+**What happens:** It prints `const = 10800` (3 hours in seconds, computed at compile time) and `let = 7200` (2 hours in seconds, computed while the program runs).
 
-### 3. Tuple destructure fn
+### 3. Tuples group different types
 
-Steps: implement `describe_tuple((i32, f64, u8)) -> String` via `let (x, y, z) = tup`.
+A tuple holds a fixed number of values of different types in one name. You can pull the values out by position with `.0`, `.1`, `.2`, or all at once with `let (a, b, c) = tup;`.
 
-Acceptance: `cargo test` passes `tuple_destructure_formats` (`describe_tuple((500, 6.4, 1)) == "int=500, float=6.4, byte=1"`).
+```rust,playground
+fn main() {
+    let tup: (i32, f64, char) = (500, 6.4, 'z');
+    let (a, b, c) = tup;
+    println!("a={}, b={}, c={}", a, b, c);
+    println!("first={}", tup.0);
+}
+```
 
-### 4. Array bounds-safe access fn
+**Predict:** What two lines print?
 
-Steps: implement `safe_array_access(&[i32], usize) -> Option<i32>` with `.get().copied()`.
+**What happens:** It prints `a=500, b=6.4, c=z` then `first=500`. The tuple packs an integer, a float, and a character together.
 
-Acceptance: `cargo test` passes `safe_access_out_of_bounds_is_none` (`safe_array_access(&[10,20,30], 3) == None`).
+### 4. Arrays hold a fixed list
 
-### 5. String → number parse fn
+An array is a list of values of one type with a fixed length. The length is part of the type. You reach values with `[index]`, counting from 0.
 
-Steps: implement `parse_number(&str) -> Result<i32, ParseIntError>` via `s.trim().parse()`.
+```rust,playground
+fn main() {
+    let nums = [10, 20, 30, 40];
+    println!("first  = {}", nums[0]);
+    println!("second = {}", nums[1]);
+    println!("length = {}", nums.len());
+}
+```
 
-Acceptance: `cargo test` passes `parse_invalid_number_errs` (`parse_number("forty-two").is_err()`).
+**Predict:** What three lines print?
 
-## Stretch
+**What happens:** It prints `first = 10`, `second = 20`, `length = 4`. `nums[0]` is the first value because counting starts at zero.
 
-- Parse a float or a hex literal; return a custom error enum.
-- Demonstrate integer overflow in debug (`u8` 255 + 1 panics) vs `wrapping_add`.
+## Your turn
 
-## Definition of Done checklist
+1. Finish the shadowing chain so the final value is `20`. Keep the pattern of one `let` per line, starting from `let x = 4;`.
 
-- [ ] `cargo fmt --check --manifest-path day-02-variables-types/Cargo.toml` clean
-- [ ] `cargo clippy --all-targets --manifest-path day-02-variables-types/Cargo.toml -- -D warnings` zero warnings
-- [ ] `cargo test --manifest-path day-02-variables-types/Cargo.toml` all green (8 tests)
-- [ ] `cargo run --manifest-path day-02-variables-types/Cargo.toml` shows all five demos
-- [ ] No `unwrap()` in non-test code
+```rust,playground
+fn main() {
+    let x = 4;
+    // TODO: shadow x with x + 1, then shadow again with x * 4
+    println!("x is {}", x);
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+x is 20
+```
+
+2. Pull the three values out of the tuple `point` and print them as `x=3, y=4, tag=a`.
+
+```rust,playground
+fn main() {
+    let point: (i32, i32, char) = (3, 4, 'a');
+    // TODO: destructure the tuple into x, y, tag
+    let x = point.0;
+    let y = 0;
+    let tag = 'z';
+    println!("x={}, y={}, tag={}", x, y, tag);
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+x=3, y=4, tag=a
+```
+
+## Take it to your machine
+
+The boxes above ran in your browser with text typed in code. On your machine, the same shadowing, tuple, and array code runs in `src/main.rs`.
+
+```sh
+cargo run --manifest-path day-02-variables-types/Cargo.toml
+cargo test --manifest-path day-02-variables-types/Cargo.toml
+cargo fmt --check --manifest-path day-02-variables-types/Cargo.toml
+cargo clippy --all-targets --manifest-path day-02-variables-types/Cargo.toml -- -D warnings
+```
+
+Now do these steps in `src/main.rs`:
+
+1. Shadowing chain: add one more `let` line to `shadowing_chain` so the result becomes 24 (double 12). Done when `cargo test` says the shadowing test passes.
+2. `const` vs `let`: change `THREE_HOURS_IN_SECONDS` to use `4` hours instead of `3`, keeping the name. Done when the `const_vs_let` test still passes with the new value.
+3. Tuple destructure: in `describe_tuple`, use a single `let (x, y, z) = tup;` line instead of `.0`/`.1`/`.2` accesses. Done when the tuple test still prints the same summary.
+4. Array bounds: in the array helper, return `None` for an out-of-range index instead of panicking. Done when `cargo test` passes the bounds tests.
+5. Parse a number: write a helper that turns the text `"42"` into the number 42 using `.parse()`. Done when the parse test passes.
+
+## Recap
+
+- Now you can create a variable with `let` and reuse its name with shadowing.
+- Now you can set a fixed value with `const`.
+- Now you can group mixed values in a tuple and same-type values in an array.
+- Now you can read single values back out by position.
+
+## Definition of Done
+
+- [ ] Every Try-it box runs; the last one shows a compile error, as expected
+- [ ] Both Your turn exercises print their Check outputs
+- [ ] `cargo run --manifest-path day-02-variables-types/Cargo.toml` prints the full demo
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` are green for this day
+- [ ] Day 02 quiz in `quizzes.md` answered
+- [ ] Day 02 checked off in your progress tracker
 
 ## Resources
 
-- Rust Book Ch 3: <https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html>
-- `std::primitive`: <https://doc.rust-lang.org/std/primitive/index.html>
+- Book Ch 3.1 (Variables and Mutability): <https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html> — Read this section; the lesson follows the same order.
+- Explanations and examples are written for this course and follow *The Rust Programming Language* (Steve Klabnik & Carol Nichols), freely available under CC BY-SA 4.0 — see the link above.
+- Book Ch 3.2 (Data Types): <https://doc.rust-lang.org/book/ch03-02-data-types.html>
+
+## Stretch (optional)
+
+- Shadow a variable into a different type, like `let x = 5;` then `let x = "five";`, and print both kinds.
+- Build a tuple holding a tuple, and print the inner value with `tup.0.1`.

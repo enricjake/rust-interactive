@@ -39,7 +39,7 @@ comparison orders them — Phase 2 exploits that on purpose.
 | 2 | Build 2 (Days 08–16) | `--since`/`--until` filters, summary `Stats` struct | Enums, structs, methods, `match`, `Option` |
 | 3 | Build 3 (Days 17–21) | Output formats: plain / JSON-lines | Traits (a formatter trait), iterators, `Display` |
 | 4 | Build 4 (Days 22–25) | `--watch <dir>`: tail new lines, live counts | Threads, `Arc<Mutex<Stats>>`, channels |
-| 5 | Build 5 (Days 26–30) | `--serve`: HTTP `/stats` + `/lines?n=` | TCP → HTTP parsing (Day 33 patterns, stdlib only) |
+| 5 | Build 5 (Days 26–30) | `--serve`: HTTP `/stats` + `/lines?n=` | TCP → HTTP parsing (Day 24 patterns, stdlib only) |
 | 6 | Capstone (Days 40, 42–47) | Persistence (`stats.db` via `sqlx`), config file (`clap`/toml), `tracing` logs, graceful shutdown | serde, axum, sqlx, clap — everything |
 
 Rules that keep the project finishable:
@@ -101,7 +101,7 @@ propagate errors cleanly via `?` in a helper; slices borrow instead of
 clone, so filtering a file you own costs no copies. `env::args` yields
 `String`s you own — pattern and path are values, lines are borrows.
 
-## Phase 2 — Filters and summary stats (Build 2, after Day 16)
+## Phase 2 — Filters and summary stats (Build 2, after Day 29)
 
 Start state: your Phase 1 solution. Add, in order:
 
@@ -131,14 +131,14 @@ log levels into values the compiler can check exhaustively; a `Stats`
 struct with methods is where behaviour accumulates instead of `main`
 growing branches. CHECKPOINT A lands right after this phase (see below).
 
-## Phase 3 — Formatters and JSON (Build 3, after Day 25)
+## Phase 3 — Formatters and JSON (Build 3, after Day 33)
 
 Start state: your Phase 2 solution **minus any output formatting beyond
 plain text prints** (if you improvised JSON in Phase 2, remove it now).
 
 1. **Formatter trait.** `trait Formatter { fn format(&self, stats: &Stats, matches: &[&str]) -> String; }`
    with `PlainFormatter` and `JsonFormatter` impls; `--format plain|json`
-   selects via `Box<dyn Formatter>` (Day 29) or an enum dispatch — pick one
+   selects via `Box<dyn Formatter>` (Day 21) or an enum dispatch — pick one
    and justify it in a comment.
    - Acceptance: unknown `--format` value exits 2 listing valid values.
 2. **JSON-lines matches.** One `{"line": "…"}` object per matching line,
@@ -156,9 +156,9 @@ plain summary; make `PlainFormatter` delegate to it.
 
 **What you now know that you didn't:** a trait with two impls is the
 seam where "print it" becomes "format it any way"; manual JSON escaping
-teaches exactly what serde will later do for you in Phase 6 (Day 40).
+teaches exactly what serde will later do for you in Phase 6 (Day 36).
 
-## Phase 4 — Watch mode (Build 4, after Day 30)
+## Phase 4 — Watch mode (Build 4, after Day 22)
 
 Start state: your Phase 3 solution. Now `logparse` stays running.
 
@@ -177,7 +177,7 @@ Start state: your Phase 3 solution. Now `logparse` stays running.
    `std::sync::mpsc` to a printer thread that applies the Phase 3 formatter.
    - Acceptance: `--format json --watch` emits valid JSON-lines live.
 
-Stretch: rotate-safe tail (if file shrinks, reset offset to 0 — Day 21
+Stretch: rotate-safe tail (if file shrinks, reset offset to 0 — Day 31
 atomic-write patterns are the model).
 
 **What you now know that you didn't:** `Arc<Mutex<T>>` is the standard
@@ -185,15 +185,15 @@ answer to "threads sharing mutable state", and channels decouple
 producing lines from formatting them. The borrow checker forced both
 designs before any deadlock could be reasoned about.
 
-## Phase 5 — Serve HTTP from stdlib (Build 5, after Day 38)
+## Phase 5 — Serve HTTP from stdlib (Build 5, after Day 40)
 
 Start state: your Phase 4 solution **without** `--watch` running by
 default. Add `--serve <addr>` (e.g. `127.0.0.1:7878`).
 
 1. **Raw TCP HTTP/1.1.** `TcpListener`, read one request, parse method +
    path, respond `HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n<body>`
-   (reuse the Day 33 single-threaded server shape; thread-per-connection
-   from Day 34 is acceptable, a pool is a stretch).
+   (reuse the Day 24 single-threaded server shape; thread-per-connection
+   from Day 25 is acceptable, a pool is a stretch).
    - Acceptance: `curl localhost:PORT/stats` returns the Phase 2 numbers
      as JSON; unknown path returns `404` with a JSON error body.
 2. **Endpoints.**
@@ -204,12 +204,12 @@ default. Add `--serve <addr>` (e.g. `127.0.0.1:7878`).
 3. **Keep CLI mode.** Without `--serve`, behaviour is Phase 3 exactly.
    - Acceptance: Phase 3 acceptance commands still pass unchanged.
 
-Stretch: `GET /health` → `ok` (Day 43/47 style); handle `n` missing/invalid
+Stretch: `GET /health` → `ok` (Day 41/47 style); handle `n` missing/invalid
 with `400` instead of panicking.
 
 **What you now know that you didn't:** HTTP is a text protocol over TCP —
 parsing it by hand once makes axum's extractors in Phase 6 read as
-convenience, not magic. CHECKPOINT B (post-Day 30) and C (post-Day 38)
+convenience, not magic. CHECKPOINT B (post-Day 22) and C (post-Day 40)
 bracket this phase: your thread/channel and async vocabulary gets a
 consolidation pass here.
 
@@ -236,12 +236,12 @@ architecture; read those days first. External crates now allowed:
      the error mapping; `curl` against the live server matches Phase 5.
 4. **Observability + shutdown.** `tracing` spans for request handling with
    `method`/`path`/`status` fields; `RUST_LOG` control; graceful shutdown
-   on `Ctrl-C` finishing in-flight requests (Day 37/47 patterns).
+   on `Ctrl-C` finishing in-flight requests (Day 39/47 patterns).
    - Acceptance: `Ctrl-C` prints a shutdown line and exits `0`;
      `RUST_LOG=warn` suppresses info logs.
 
 Stretch: `POST /record` accepts a JSON log line and updates stats live
-(the Day 43 items pattern); add a migration file instead of `CREATE TABLE IF NOT EXISTS`.
+(the Day 41 items pattern); add a migration file instead of `CREATE TABLE IF NOT EXISTS`.
 
 **What you now know that you didn't:** the same features you built by hand
 in Phases 1–5 — args, filters, formatters, threads, HTTP — swap one-for-one
@@ -255,12 +255,12 @@ one diff.
 Defined fully in `STUDY-GUIDE.md` §4; they live here because `logparse` is
 the artifact you consolidate *on*:
 
-- **CHECKPOINT A — after Day 16 / Phase 2.** Re-do any failed Day 04–06
+- **CHECKPOINT A — after Day 29 / Phase 2.** Re-do any failed Day 04–06
   task from memory; review `docs/ERROR-JOURNAL.md` entries; redo Days
   14–16 quizzes; complete one skipped Stretch goal.
-- **CHECKPOINT B — after Day 30 / Phase 4.** Rebuild the minigrep (Day 20)
+- **CHECKPOINT B — after Day 22 / Phase 4.** Rebuild the minigrep (Day 15)
   from `cargo new`; redo Days 27–28 quizzes; review journal `Send`/`Sync`
   entries against the ERROR-DECODER causes.
-- **CHECKPOINT C — after Day 38 / Phase 5.** Convert one blocking piece
+- **CHECKPOINT C — after Day 40 / Phase 5.** Convert one blocking piece
   (watch tail or serve loop) to async on paper — justify or reject async
-  with the Day 35–37 vocabulary; redo Days 35–38 quizzes.
+  with the Day 37–37 vocabulary; redo Days 35–38 quizzes.

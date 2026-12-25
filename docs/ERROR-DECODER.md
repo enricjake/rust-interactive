@@ -50,10 +50,10 @@ it early.
 
 **Canonical fix:** end the mutable borrow (scope it in a block or finish
 using it), restructure so one borrow completes before the other starts, or
-collect what you need into owned values first. `split_at_mut` (Day 06/11)
+collect what you need into owned values first. `split_at_mut` (Day 06/26)
 is the sanctioned escape hatch for disjoint mutable borrows of one slice.
 
-**Taught on:** Day 05 (borrowing rules), Day 06 (slices), Day 27–28 (why
+**Taught on:** Day 05 (borrowing rules), Day 06 (slices), Day 19–28 (why
 this structure also prevents data races).
 
 ## E0597 — borrowed value does not live long enough
@@ -79,8 +79,8 @@ signatures the sibling error is E0106 (missing lifetime specifier): elision
 could not infer which input the output borrows from — name the lifetime
 explicitly (`fn longest<'a>(x: &'a str, y: &'a str) -> &'a str`).
 
-**Taught on:** Day 06 (slice lifetimes), Day 14 (lifetime elision/rules),
-Day 16 (HRTB, variance).
+**Taught on:** Day 06 (slice lifetimes), Day 12 (lifetime elision/rules),
+Day 29 (HRTB, variance).
 
 ## E0596 — cannot borrow as mutable, not declared mutable
 
@@ -103,7 +103,7 @@ signatures vs `&mut self` receivers), and interior-mutability types
 Days 26/28. If everything needs `mut`, prefer `&mut` parameters over
 owned `mut` values where the API allows it.
 
-**Taught on:** Day 02 (mutability), Day 05 (`&mut`), Day 15 (`self` receivers).
+**Taught on:** Day 02 (mutability), Day 05 (`&mut`), Day 28 (`self` receivers).
 
 ## E0277 — trait bound not satisfied (`Send` is the classic case)
 
@@ -122,12 +122,12 @@ atomic, so two threads could race the count. `Cell`/`RefCell` are likewise
 `!Sync`.
 
 **Canonical fix:** match the pointer to the threading model — `Arc<T>`
-instead of `Rc<T>` (Day 28), `Mutex<T>` instead of `RefCell<T>` across
+instead of `Rc<T>` (Day 20), `Mutex<T>` instead of `RefCell<T>` across
 threads. If the bound is `Sync` and you get E0277 for `&T`, the pointee
 type is the problem, not the reference. Only implement `unsafe impl Send`
-by hand when you can state the safety argument in a comment (Day 32).
+by hand when you can state the safety argument in a comment (Day 23).
 
-**Taught on:** Day 27 (threads), Day 28 (`Arc`/`Mutex`), Day 35–36 (`Send`
+**Taught on:** Day 19 (threads), Day 20 (`Arc`/`Mutex`), Day 37–36 (`Send`
 futures across `.await`).
 
 ## `Send` / `Sync` confusion (the vocabulary behind E0277)
@@ -138,12 +138,12 @@ futures across `.await`).
   (`&T` is `Send` iff `T` is `Sync`).
 - Futures are `Send` when everything held across an `.await` point is
   `Send` — holding `Rc` or `RefCell` across `.await` is the #1 async
-  E0277 in the wild (Day 36).
+  E0277 in the wild (Day 38).
 - Fix order: (1) swap `Rc`→`Arc`, `RefCell`→`Mutex`; (2) scope the
   `!Send` value so it never crosses a thread/`await` boundary; (3) only
   then consider `unsafe impl Send` with a written justification.
 
-**Taught on:** Day 28 (shared state), Day 36 (async internals), Day 37
+**Taught on:** Day 20 (shared state), Day 38 (async internals), Day 39
 (supervision/shutdown types).
 
 ## `Pin` confusion (why your future "cannot be unpinned")
@@ -164,6 +164,6 @@ callers move the value. `dyn Future` is not `Unpin`, so `get_mut` refuses.
 mutating through it: `Box::pin(fut).await`, `pin!(fut)` on the stack,
 `fut.as_mut().poll(cx)`. Reach for `get_mut`/`get_unchecked_mut` only when
 you own the type, it is `Unpin` (or you can prove structural pinning =
-Day 36), and the safety comment carries the argument.
+Day 38), and the safety comment carries the argument.
 
-**Taught on:** Day 36 (`Future`/`Pin`/`Poll`), Day 37 (shutdown patterns).
+**Taught on:** Day 38 (`Future`/`Pin`/`Poll`), Day 39 (shutdown patterns).

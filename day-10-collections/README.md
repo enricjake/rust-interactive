@@ -1,92 +1,173 @@
-# Day 10 — Common Collections
+# Day 10 — Collections: Vec, String, HashMap (Book Ch 8)
 
-Phase: Core types · Book: Ch 8 · Time: ~75 min
+By the end, you can grow a list with `Vec`, build text with `String`, and look values up by key with `HashMap`. Time: ~75 minutes. Try-it boxes run in this page — no install needed. The last section takes the same ideas to your own computer.
 
-## Objectives
+## Words you'll learn
 
-- Grow/shrink a `Vec<T>` (`push`, `pop`, index vs `.get()`, `&` vs `&mut` iteration).
-- Contrast owned `String` vs borrowed `&str` (`+` moves, `format!` borrows, UTF-8 slicing rules).
-- Count and look up with `HashMap<K, V>` (`insert`, `entry().or_insert()`, `get`).
-- Store mixed types via an enum (`InventoryItem`) in one `Vec`.
-- Follow the combined warehouse restock report (`Vec<String>` log + `HashMap` stock + `join`).
+| Word | What it means | Tiny example |
+| --- | --- | --- |
+| Vec | a list that can grow, one type only | `let mut v: Vec<i32> = Vec::new();` |
+| push | add one value to the end of a Vec | `v.push(5);` |
+| String | text that you can grow and change | `let mut s = String::new();` |
+| HashMap | a lookup table: keys to values | `let mut m = HashMap::new();` |
+| key | the thing you look a value up with | `"apple"` |
+| value | what the key points at | `3` |
+| iterate | visit each item one at a time | `for x in &v { ... }` |
 
-## Pre-read
+## Lesson
 
-- Book Ch 8 (Collections): <https://doc.rust-lang.org/book/ch08-00-common-collections.html>
-- Book Ch 8.1 (Vectors): <https://doc.rust-lang.org/book/ch08-01-vectors.html>
-- Book Ch 8.2–8.3 (Strings, HashMaps): <https://doc.rust-lang.org/book/ch08-02-strings.html>
-- Course: Microsoft Learn Rust path (collections module): <https://learn.microsoft.com/en-us/training/paths/rust-first-steps/>
+### 1. A Vec grows with `push`
 
-## Demo
+A `Vec` is a list that starts empty and grows. `push` adds one value at the end.
 
-`cargo run --manifest-path day-10-collections/Cargo.toml` prints:
+```rust,playground
+fn main() {
+    let mut nums: Vec<i32> = Vec::new();
+    nums.push(5);
+    nums.push(10);
+    nums.push(15);
+    println!("{:?}", nums);
+    println!("len = {}", nums.len());
+}
+```
 
-1. `--- Vectors ---`: push `[5, 10, 15]`, index vs `get(10) == None`, push `desk`,
-   doubling `nums` to `[10, 20, 30]` via `&mut` iteration, `pop`, mixed-enum vec.
-2. `--- Strings ---`: built `"Hello Rust 🦀"` (byte vs char len), `s1 + &s2` move,
-   `format!` borrow, `&hello[0..2]` slice, char/byte iteration of `"🦀 Rust"`.
-3. `--- Hash Maps ---`: stock inserts, re-insert returning `Some(old)`, `entry`
-   inserts, word-frequency map, `get` hit vs `None`, iteration, moved `String` key.
-4. `--- Combined ---`: restock log lines, final stock map, sorted item names.
+**Predict:** What two lines print?
 
-## Tasks
+**What happens:** It prints `[5, 10, 15]` then `len = 3`. Each `push` made the Vec one longer.
 
-### 1. Index panic vs `.get()`
+### 2. Reading values out of a Vec
 
-Steps: predict what `shipments[10]` does, add it temporarily (commented), run,
-then replace with `.get(10)` handling.
+You can read one value with indexing `v[0]`, or visit every value with a `for` loop. Indexing panics on an out-of-range index, so `get` is safer for unknown input.
 
-Acceptance: the index version panics (`index out of bounds`), the `.get()` version
-prints `None` and `cargo run --manifest-path day-10-collections/Cargo.toml` stays green.
+```rust,playground
+fn main() {
+    let nums = vec![5, 10, 15];
+    println!("first = {}", nums[0]);
+    for n in &nums {
+        println!("{n}");
+    }
+}
+```
 
-### 2. `+` moves, `format!` borrows
+**Predict:** How many lines print?
 
-Steps: uncomment the `println!("{s1}")` line after `s1 + &s2`, predict the error,
-then rewrite that line with `format!` so `a` stays valid (as the demo does with `a/b/c`).
+**What happens:** `first = 5` prints, then `5`, `10`, `15` — one line per element from the loop.
 
-Acceptance: the `+` version fails with `E0382` (borrow of moved value); the `format!`
-version compiles and prints with `a` still usable.
+### 3. A String is text you can change
 
-### 3. UTF-8 boundary
+`String` is heap-owned text. `push_str` appends more text; `+` joins two strings into a new one.
 
-Steps: add `&emojis[0..1]` (commented in code), predict panic vs compile error,
-run, then replace with a `.chars().take(2)` collection.
+```rust,playground
+fn main() {
+    let mut s = String::from("Rust");
+    s.push_str(" is fun");
+    println!("{s}");
+}
+```
 
-Acceptance: `cargo run --manifest-path day-10-collections/Cargo.toml` panics with
-`byte index 1 is not a char boundary`; your chars-based version prints `🦀` + space safely.
+**Predict:** What prints?
 
-### 4. Word-count on new text
+**What happens:** It prints `Rust is fun`. `push_str` added the words onto the end of `s`.
 
-Steps: extract the counting loop into `fn word_count(text: &str) -> HashMap<String, u32>`
-and run it on `"one fish two fish red fish"`.
+### 4. HashMap maps keys to values
 
-Acceptance: `cargo test --manifest-path day-10-collections/Cargo.toml` passes
-`assert_eq!(word_count("one fish two fish red fish")["fish"], 3)` (add this `#[test]`).
+A `HashMap` stores key–value pairs. `insert` adds a pair; `get` looks a value up by key and returns an `Option`.
 
-### 5. Restock report as a tested function
+```rust,playground
+use std::collections::HashMap;
 
-Steps: extract `demo_combined`'s loop into `fn restock(stock: &mut HashMap<String,u32>, item: &str, qty: u32)`
-and assert widget `10 + 4 == 14` plus new-key `doohickey == 7`.
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("apples", 3);
+    stock.insert("pears", 0);
+    println!("apples = {:?}", stock.get("apples"));
+    println!("pears  = {:?}", stock.get("pears"));
+}
+```
 
-Acceptance: `cargo test --manifest-path day-10-collections/Cargo.toml` passes both asserts and
-`cargo run` output is unchanged.
+**Predict:** What two lines print?
 
-## Stretch
+**What happens:** It prints `apples = Some(3)` and `pears = Some(0)`. `get` returns `Some(value)` when the key exists.
 
-- Add an `InventoryItem::Weight(f64)` variant and sum only `Count` items with `filter_map`.
-- Sort word frequencies by count (collect to `Vec<(&String, &u32)>`, `sort_by`) and print top-3.
+## Your turn
 
-## Definition of Done checklist
+1. Sum a Vec of scores. Fill in the TODO so the total prints.
 
-- [ ] `cargo run --manifest-path day-10-collections/Cargo.toml` shows all four demo sections
-- [ ] `cargo fmt --check --manifest-path day-10-collections/Cargo.toml` clean
-- [ ] `cargo clippy --all-targets --manifest-path day-10-collections/Cargo.toml -- -D warnings` zero warnings
-- [ ] `cargo test --manifest-path day-10-collections/Cargo.toml` all green (your Tasks 4–5 tests)
-- [ ] Matching quiz in `quizzes.md` answered (`Vec`, `String` vs `&str`, `HashMap` entry API)
+```rust,playground
+fn main() {
+    let scores = vec![10, 20, 30];
+    // TODO: add every score into total
+    let mut total = 0;
+    println!("total = {total}");
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+total = 60
+```
+
+2. Count words with a HashMap. Each word maps to how many times it appeared.
+
+```rust,playground
+use std::collections::HashMap;
+
+fn main() {
+    let words = vec!["a", "b", "a"];
+    let mut counts: HashMap<&str, i32> = HashMap::new();
+    // TODO: for each word, add 1 to counts[word]
+    println!("a = {:?}", counts.get("a"));
+    println!("b = {:?}", counts.get("b"));
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+a = Some(2)
+b = Some(1)
+```
+
+## Take it to your machine
+
+The boxes above ran in your browser with typed-in code. On your machine, the same Vec, String, and HashMap code runs in `src/main.rs`.
+
+```sh
+cargo run --manifest-path day-10-collections/Cargo.toml
+cargo test --manifest-path day-10-collections/Cargo.toml
+cargo fmt --check --manifest-path day-10-collections/Cargo.toml
+cargo clippy --all-targets --manifest-path day-10-collections/Cargo.toml -- -D warnings
+```
+
+Now do these steps in `src/main.rs`:
+
+1. Vectors: extend `demo_vectors` with a `for` loop that prints each number. Done when the demo output shows all three numbers.
+2. Strings: add a `demo_strings` step that joins two `String`s with `+` and prints the result. Done when the run shows the joined text.
+3. HashMaps: add a word-count demo counting how often each word appears in a list. Done when `cargo test` passes the count test.
+4. Combined: write a function that takes a `Vec<String>` and returns a `HashMap<String, usize>` of word counts. Done when the combined demo prints counts for every word.
+
+## Recap
+
+- Now you can grow a list with `Vec::new()` and `push`.
+- Now you can read Vec values by index and by loop.
+- Now you can build text with `String` and `push_str`.
+- Now you can store and look up key–value pairs with `HashMap`.
+
+## Definition of Done
+
+- [ ] Every Try-it box runs; the last one shows a compile error, as expected
+- [ ] Both Your turn exercises print their Check outputs
+- [ ] `cargo run --manifest-path day-10-collections/Cargo.toml` prints the full demo
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` are green for this day
+- [ ] Day 10 quiz in `quizzes.md` answered
+- [ ] Day 10 checked off in your progress tracker
 
 ## Resources
 
-- Rust Book Ch 8: <https://doc.rust-lang.org/book/ch08-00-common-collections.html>
-- `std::collections::HashMap`: <https://doc.rust-lang.org/std/collections/struct.HashMap.html>
-- Rustlings (collections): <https://github.com/rust-lang/rustlings>
-- Exercism Rust track: <https://exercism.org/tracks/rust>
+- Book Ch 8 (Common Collections): <https://doc.rust-lang.org/book/ch08-00-common-collections.html> — Read this section; the lesson follows the same order.
+- Explanations and examples are written for this course and follow *The Rust Programming Language* (Steve Klabnik & Carol Nichols), freely available under CC BY-SA 4.0 — see the link above.
+- Book Ch 8.1 (Storing Lists of Values with Vectors): <https://doc.rust-lang.org/book/ch08-01-vectors.html>
+
+## Stretch (optional)
+
+- Make the HashMap word counter case-insensitive by lowercasing every word first.
+- Sort a Vec of numbers with `sort()` and print the result.

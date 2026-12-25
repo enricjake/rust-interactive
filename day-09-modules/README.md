@@ -1,93 +1,204 @@
-# Day 09 — Packages, Crates & Modules
+# Day 09 — Modules and organization (Book Ch 7)
 
-Phase: Modularity · Book: Ch 7 · Time: ~75 min
+By the end, you can group code into modules with `mod`, expose only what should be public with `pub`, and bring names into scope with `use`. Time: ~70 minutes. Try-it boxes run in this page — no install needed. The last section takes the same ideas to your own computer.
 
-## Objectives
+## Words you'll learn
 
-- Distinguish package (Cargo.toml) vs crate (`src/main.rs` binary root) vs module.
-- Read file modules `src/warehouse.rs` (`pub mod inventory`, `deliver`, `pub(crate) audit`)
-  and `src/front_of_house.rs` (`pub mod hosting`, private `mod serving`).
-- Trace the inline module `garden` (struct `Vegetable`, nested `tools::report`, `super::`).
-- Use absolute (`crate::warehouse::...`) vs aliased (`use ... as inv`) paths.
-- Predict privacy errors for `sort_shelf`, `seat_at_table`, `serving::take_order`.
+| Word | What it means | Tiny example |
+| --- | --- | --- |
+| module | a named group of code inside a file | `mod garden { ... }` |
+| pub | marks an item visible outside its module | `pub fn serve_order()` |
+| private | visible only inside its module (the default) | `amount` |
+| crate | the whole compiled program or library | `crate::garden` |
+| path | the route to an item | `crate::garden::Vegetable` |
+| use | brings a path into scope for short names | `use crate::garden::Vegetable;` |
 
-## Pre-read
+## Lesson
 
-- Book Ch 7 (Packages, Crates, Modules): <https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html>
-- Book Ch 7.2 (Modules & privacy): <https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html>
-- Video: Let's Get Rusty (modules episode): <https://www.youtube.com/@letsgetrusty>
+### 1. Group code in a module with `mod`
 
-## Demo
+A module is a named group of items. Here `garden` holds a struct. Items inside are private by default.
 
-`cargo run --manifest-path day-09-modules/Cargo.toml` prints:
+```rust,playground
+mod garden {
+    pub struct Vegetable {
+        pub name: String,
+        amount: u32, // private: only garden can see it
+    }
 
-1. `=== Day 09: Packages, Crates, and Modules ===` header.
-2. `pkg1 valid? true` + two `📦 '...' | ..kg | expedited=.. | cost=$..` lines via
-   `inventory::list_package` (called directly and via the `inv` alias).
-3. `🚚 Delivering 'Mechanical Keyboard' ...` + `🔍 Warehouse audit complete` (`pub(crate)`).
-4. `🪑 Added 'Alice' to the waitlist.` + seating line, then `📝 Taking order` via
-   public wrapper `relay_order()` (private `serving` stays hidden).
-5. `🌱 Garden report: 'Carrot' x12` via `garden::tools::report` (nested `super::` path).
-6. The module-tree summary (crate → `warehouse` → `inventory`, `front_of_house`, `garden`).
+    impl Vegetable {
+        pub fn new(name: &str, amount: u32) -> Vegetable {
+            Vegetable { name: name.to_string(), amount }
+        }
+    }
+}
 
-## Tasks
+fn main() {
+    let mut veg = garden::Vegetable::new("tomato", 5);
+    veg.name = String::from("potato");
+    println!("veg = {}", veg.name);
+}
+```
 
-### 1. Predict the privacy errors
+**Predict:** Can `main` change `name`?
 
-Steps: uncomment each marked line one at a time — `warehouse::sort_shelf()`,
-`hosting::seat_at_table("Bob")`, `serving::take_order()` — predict the error first.
+**What happens:** It prints `veg = potato`. `name` is `pub`, so outside code may read and write it; `amount` stays private.
 
-Acceptance: each fails with `E0603` (private module) or `E0624`/`E0603` (private
-associated fn); all three stay commented and the build is green.
+### 2. Reach nested items with paths
 
-### 2. Absolute vs aliased paths
+Modules can nest. Write the full route: `crate` means "the top of this program".
 
-Steps: in `main`, construct one `Package` via the full `crate::warehouse::inventory::Package::new`
-and one via the `inv` alias; assert both names with `assert_eq!`.
+```rust,playground
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {
+            println!("added to waitlist");
+        }
+    }
+}
 
-Acceptance: `cargo run --manifest-path day-09-modules/Cargo.toml` output unchanged and
-both constructions compile side by side.
+fn main() {
+    crate::front_of_house::hosting::add_to_waitlist();
+}
+```
 
-### 3. Add a public API over a private helper
+**Predict:** What prints?
 
-Steps: in `warehouse::inventory`, add `pub fn describe(pkg: &Package) -> String` that
-calls private `validate_weight`; print it for `pkg1` in `main`.
+**What happens:** It prints `added to waitlist`. The path walked `crate` → `front_of_house` → `hosting` → the function.
 
-Acceptance: `cargo run --manifest-path day-09-modules/Cargo.toml` prints your description
-line (name + valid flag) without exposing `validate_weight`.
+### 3. Shorten long paths with `use`
 
-### 4. New file module `shipping`
+Writing a long path everywhere is tiring. `use` brings the item into scope once so you can use the short name.
 
-Steps: create `src/shipping.rs` with `pub fn label(pkg: &crate::warehouse::inventory::Package) -> String`,
-declare `mod shipping;` in `main.rs`, and print a label for `pkg2`.
+```rust,playground
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {
+            println!("added to waitlist");
+        }
+    }
+}
 
-Acceptance: `cargo run --manifest-path day-09-modules/Cargo.toml` prints the shipping label;
-deleting `mod shipping;` fails with `E0432/E0583` (unresolved module) — try it, then restore.
+use front_of_house::hosting;
 
-### 5. `pub(crate)` boundary
+fn main() {
+    hosting::add_to_waitlist();
+}
+```
 
-Steps: mark a new helper in `warehouse` as `pub(crate)`, call it from `main`;
-then try `pub(self)`/`private` and predict which call sites break.
+**Predict:** Does the call still work?
 
-Acceptance: `pub(crate)` version compiles and runs; the private version fails with
-`E0603`, and you can state why `pub(crate)` exists for crate-internal APIs.
+**What happens:** It prints `added to waitlist`. After `use front_of_house::hosting;`, `hosting` alone names the module.
 
-## Stretch
+### 4. Privacy defaults to hidden
 
-- Re-export with `pub use warehouse::inventory::Package;` at the root and shorten one call site.
-- Split `garden` into `src/garden.rs` + `src/garden/tools.rs` (or `garden/mod.rs` style) keeping `report` working.
+Try to read a private field from outside its module: the compiler refuses. This code reads `amount`, which is not `pub`.
 
-## Definition of Done checklist
+```rust,playground,compile_fail
+mod garden {
+    pub struct Vegetable {
+        pub name: String,
+        amount: u32,
+    }
+    pub fn sprout() -> Vegetable {
+        Vegetable { name: String::from("fern"), amount: 1 }
+    }
+}
 
-- [ ] `cargo run --manifest-path day-09-modules/Cargo.toml` shows warehouse + hosting + garden sections
-- [ ] `cargo fmt --check --manifest-path day-09-modules/Cargo.toml` clean
-- [ ] `cargo clippy --all-targets --manifest-path day-09-modules/Cargo.toml -- -D warnings` zero warnings
-- [ ] `cargo test --manifest-path day-09-modules/Cargo.toml` passes (no built-in tests; yours from Tasks if added)
-- [ ] Matching quiz in `quizzes.md` answered (packages vs crates, `mod`/`use`/`pub`)
+fn main() {
+    let v = garden::sprout();
+    println!("{}", v.amount);
+}
+```
+
+**Predict:** Will this compile?
+
+**What happens:** No output — the compiler stops with error E0603: field `amount` is private. Make it `pub` (or add a public getter) to fix it.
+
+## Your turn
+
+1. Add a `pub fn harvest()` to the `garden` module that prints `"harvested"`, and call it from `main` with the full path.
+
+```rust,playground
+mod garden {
+    pub struct Vegetable {
+        pub name: String,
+    }
+    // TODO: add pub fn harvest() that prints "harvested"
+}
+
+fn main() {
+    let v = garden::Vegetable { name: String::from("pea") };
+    println!("{}", v.name);
+    // TODO: call garden::harvest();
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+pea
+harvested
+```
+
+2. Bring `Vegetable` into scope with `use`, so `main` can write `Vegetable { ... }` without the `garden::` prefix.
+
+```rust,playground
+mod garden {
+    pub struct Vegetable {
+        pub name: String,
+    }
+}
+
+fn main() {
+    // TODO: add `use garden::Vegetable;` above main, then use the short name
+    let v = garden::Vegetable { name: String::from("bean") };
+    println!("{}", v.name);
+}
+```
+
+**Check:** After your fix, the output is exactly `bean`.
+
+## Take it to your machine
+
+The boxes above used inline `mod` blocks so they fit in one page. On your machine, the same modules live in separate files — `mod warehouse;` loads `src/warehouse.rs`.
+
+```sh
+cargo run --manifest-path day-09-modules/Cargo.toml
+cargo test --manifest-path day-09-modules/Cargo.toml
+cargo fmt --check --manifest-path day-09-modules/Cargo.toml
+cargo clippy --all-targets --manifest-path day-09-modules/Cargo.toml -- -D warnings
+```
+
+Now do these steps in `src/main.rs` (with `src/front_of_house.rs` and `src/warehouse.rs`):
+
+1. Read the file-based modules: `mod front_of_house;` and `mod warehouse;` load real files. Done when you can say which items are pub and which are private.
+2. Paths: switch one `use` from absolute (`crate::warehouse::...`) to relative (`use warehouse::...`). Done when the demo output is unchanged.
+3. `use ... as`: keep the alias `use warehouse::inventory as inv;` and use `inv::Package` in `main`. Done when the manifest prints with `{:06}` tracking numbers.
+4. Garden module: add a second public method and one more private field to `Vegetable`. Done when `cargo test` still passes and the private field is invisible to `main`.
+
+## Recap
+
+- Now you can group related code with `mod` and open it up with `pub`.
+- Now you can reach items through paths like `crate::garden::Vegetable`.
+- Now you can shorten paths with `use`.
+- Now you know items are private by default and the compiler enforces it.
+
+## Definition of Done
+
+- [ ] Every Try-it box runs; the compile-fail box shows E0603 as expected
+- [ ] Both Your turn exercises print their Check outputs
+- [ ] `cargo run --manifest-path day-09-modules/Cargo.toml` prints the full demo
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` are green for this day
+- [ ] Day 09 quiz in `quizzes.md` answered
+- [ ] Day 09 checked off in your progress tracker
 
 ## Resources
 
-- Rust Book Ch 7: <https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html>
-- Rust reference (modules): <https://doc.rust-lang.org/reference/items/modules.html>
-- Rustlings (modules): <https://github.com/rust-lang/rustlings>
-- Exercism Rust track: <https://exercism.org/tracks/rust>
+- Book Ch 7 (Managing Growing Projects with Packages, Crates, and Modules): <https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html> — Read this section; the lesson follows the same order.
+- Explanations and examples are written for this course and follow *The Rust Programming Language* (Steve Klabnik & Carol Nichols), freely available under CC BY-SA 4.0 — see the link above.
+- Book Ch 7.2 (Defining Modules to Control Scope and Privacy): <https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html>
+
+## Stretch (optional)
+
+- Move the `garden` module into its own file and load it with `mod garden;`.
+- Add a nested module inside `warehouse` and reach it with a two-step path.

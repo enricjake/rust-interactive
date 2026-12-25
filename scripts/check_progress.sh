@@ -23,7 +23,7 @@ for d in day-* guessing_game; do
   total_boxes=$((total_boxes + total)); done_boxes=$((done_boxes + done)); days=$((days + 1))
   gate="-"
   if [ "$RUN_GATE" = 1 ]; then
-    ws=""; [ "$d" = "day-25-cargo-workspaces" ] && ws="--workspace"
+    ws=""; [ "$d" = "day-33-cargo-workspaces" ] && ws="--workspace"
     cargo fmt --check --manifest-path "$d/Cargo.toml" >/dev/null 2>&1 \
       && cargo clippy $ws --all-targets --manifest-path "$d/Cargo.toml" -- -D warnings >/dev/null 2>&1 \
       && cargo test $ws --manifest-path "$d/Cargo.toml" >/dev/null 2>&1 \

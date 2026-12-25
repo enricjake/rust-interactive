@@ -42,7 +42,7 @@ scripts/prepare_book.py ──▶ site/book-src ──▶ mdbook build ──▶
 
 Hand-authored task widgets (`site/exercises/*.rs`, registered in
 `scripts/playground_manifest.py` `PILOTS`): Day 01 Task 1 (run), Day 04 Task 2
-(expected compile error E0384), Day 17 hidden tests (auto-marks the task).
+(expected compile error E0384), Day 13 hidden tests (auto-marks the task).
 Auto-marking happens **only** for passing test runs; everything else is a
 manual checkbox, as before.
 

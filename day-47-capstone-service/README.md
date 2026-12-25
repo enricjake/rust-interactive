@@ -1,6 +1,26 @@
 # Day 47 — Capstone 2, Part 2: Production Service
 
-Phase: Capstone · Time: ~120 min
+Part III — Capstone · Prerequisite: Day 46 (data layer) and Days 41-43 · Time: ~120 min
+
+> **Part III — Capstone.** You should already know: Day 46 (data layer) and Days 41-43. New words are defined as they appear.
+> Try-it boxes run in this page; the full project runs on your machine (commands below).
+
+### Warm-up (runs in this page)
+
+```rust,playground
+fn create(tasks: &mut Vec<String>, title: &str) {
+    tasks.push(String::from(title));
+}
+
+fn main() {
+    let mut tasks = Vec::new();
+    create(&mut tasks, "first task");
+    create(&mut tasks, "second task");
+    println!("{} tasks", tasks.len());
+}
+```
+**Predict:** What prints? **What happens:** `2 tasks` — the same create-then-count flow the finished capstone service serves over HTTP, built day by day in this final project.
+
 
 ## Objectives
 

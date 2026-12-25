@@ -1,88 +1,179 @@
-# Day 05 — References & Borrowing
+# Day 05 — References and borrowing (Book Ch 4.2)
 
-Phase: Ownership · Book: Ch 4.2 · Time: ~60 min
+By the end, you can let a function read your data without taking it away, using `&` (shared) and `&mut` (mutable) references. Time: ~70 minutes. Try-it boxes run in this page — no install needed. The last section takes the same ideas to your own computer.
 
-## Objectives
+## Words you'll learn
 
-- Borrow with `&String` / `&[i32; 5]` so the caller keeps ownership.
-- Explain `calculate_length(&s1) -> usize` and why `s1` is still usable after.
-- Describe `divide_and_list(&numbers)` and iterating a borrowed fixed-size array.
-- State the borrow rules (many `&` XOR one `&mut`, no dangling).
-- Generalize a `&[i32; 5]` parameter to a slice `&[i32]`.
+| Word | What it means | Tiny example |
+| --- | --- | --- |
+| reference | a pointer to a value owned by someone else | `&s` |
+| borrow | using a reference instead of taking ownership | `fn f(s: &str)` |
+| shared reference | read-only access; many allowed at once | `&String` |
+| mutable reference | access that may change the value; only one at a time | `&mut String` |
+| dereference | follow a reference to the value itself | `*r = 5;` |
 
-## Pre-read
+## Lesson
 
-- Book Ch 4.2 (References & Borrowing): <https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html>
-- Book Ch 4 (Ownership recap): <https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html>
-- Video: Let's Get Rusty (borrowing episode): <https://www.youtube.com/@letsgetrusty>
+### 1. Lend a value with `&`
 
-## Demo
+A function can *borrow* a value by taking a reference. Write `&` before the argument, and the function reads the value but does not own it. When the function ends, the value is still yours.
 
-`cargo run --manifest-path day-05-references-borrowing/Cargo.toml` prints:
+```rust,playground
+fn calculate_length(s: &str) -> usize {
+    s.len()
+}
 
-1. `The length of 'hello' is 5.` — `calculate_length` borrowed `s1`, `s1` stays valid.
-2. `--- Dividing array elements by 5 ---` then `Original: N / 5 = M` for
-   `[5, 10, 15, 20, 25]` — `divide_and_list` borrowed the array.
-3. `Original array first element is still readable: 5` — proof the borrow ended.
+fn main() {
+    let s1 = String::from("hello");
+    let len = calculate_length(&s1);
+    println!("The length of '{}' is {}.", s1, len);
+}
+```
 
-## Tasks
+**Predict:** Does `s1` still work after the call?
 
-### 1. Prove the borrow: mutate `s1` after the call
+**What happens:** It prints `The length of 'hello' is 5.` — `s1` was only borrowed, so it stays valid and we can print it again after the function returned.
 
-Steps: push to `s1` (`s1.push_str(" world");`) after `calculate_length(&s1)` and
-print again. Predict whether it compiles before running.
+### 2. Borrow a whole list
 
-Acceptance: `cargo run --manifest-path day-05-references-borrowing/Cargo.toml`
-prints `The length of 'hello world' is 11.` — shared borrows don't freeze the owner later.
+References work for arrays too. The function below reads every element and prints each one divided by 5. After the call, the array is still usable because we only lent it.
 
-### 2. Mutable borrow
+```rust,playground
+fn divide_and_list(arr: &[i32; 5]) {
+    for element in arr {
+        let result = element / 5;
+        println!("{} / 5 = {}", element, result);
+    }
+}
 
-Steps: write `fn zero_first(arr: &mut [i32; 5])` setting `arr[0] = 0`; call with
-`&mut numbers` (make `numbers` `mut`) and print before/after.
+fn main() {
+    let numbers: [i32; 5] = [5, 10, 15, 20, 25];
+    divide_and_list(&numbers);
+    println!("first element still readable: {}", numbers[0]);
+}
+```
 
-Acceptance: `cargo run --manifest-path day-05-references-borrowing/Cargo.toml`
-shows first element `5` then `0`, with no other output changed.
+**Predict:** How many `... / 5 = ...` lines print?
 
-### 3. Predict the double-`&mut` error
+**What happens:** Five lines print (`1` through `5` as the results), then `first element still readable: 5` — proof the array survived the borrow.
 
-Steps: create two `&mut numbers` alive at once, write down the expected error,
-then compile.
+### 3. Change a value you borrowed with `&mut`
 
-Acceptance: `cargo build --manifest-path day-05-references-borrowing/Cargo.toml`
-fails with `E0499` (cannot borrow as mutable more than once); scoping one borrow fixes it.
+A shared reference only reads. If a function should change your value, lend it a *mutable reference*: `&mut`. The owner must mark the value `mut` too.
 
-### 4. Generalize to a slice `&[i32]`
+```rust,playground
+fn add_excitement(s: &mut String) {
+    s.push_str("!");
+}
 
-Steps: change `divide_and_list` to take `arr: &[i32]`, call it with `&numbers`,
-`&numbers[1..4]`, and a fresh `&[100, 200]`.
+fn main() {
+    let mut message = String::from("Rust");
+    add_excitement(&mut message);
+    println!("{}", message);
+}
+```
 
-Acceptance: `cargo run --manifest-path day-05-references-borrowing/Cargo.toml`
-handles all three call shapes (full array, sub-slice, inline literal slice).
+**Predict:** What prints?
 
-### 5. Add a borrowing test
+**What happens:** It prints `Rust!` — the function changed the string *through* the reference, without ever owning it.
 
-Steps: add `#[cfg(test)] mod tests` asserting `calculate_length(&String::from("hello")) == 5`
-and that the input is still usable afterwards.
+### 4. One writer OR many readers, never both
 
-Acceptance: `cargo test --manifest-path day-05-references-borrowing/Cargo.toml`
-passes (`assert_eq!(calculate_length(&s), 5); assert_eq!(s, "hello")`).
+While a mutable reference exists, no other reference may exist. This prevents two writers stepping on each other. The code below tries to have two `&mut` borrows alive at once — the compiler refuses.
 
-## Stretch
+```rust,playground,compile_fail
+fn main() {
+    let mut s = String::from("data");
+    let r1 = &mut s;
+    let r2 = &mut s;
+    println!("{r1} {r2}");
+}
+```
 
-- Write `fn dangle() -> &String` returning a reference to a local; read error `E0106` and fix by returning `String`.
-- Change `calculate_length` to take `&str` instead of `&String` and call it with both a `String` and a literal.
+**Predict:** Will this compile?
 
-## Definition of Done checklist
+**What happens:** No output — the compiler stops with error E0499: cannot borrow `s` as mutable more than once at a time. The fix is to let the first borrow finish before starting the second one.
 
-- [ ] `cargo run --manifest-path day-05-references-borrowing/Cargo.toml` shows length + division table
-- [ ] `cargo fmt --check --manifest-path day-05-references-borrowing/Cargo.toml` clean
-- [ ] `cargo clippy --all-targets --manifest-path day-05-references-borrowing/Cargo.toml -- -D warnings` zero warnings
-- [ ] `cargo test --manifest-path day-05-references-borrowing/Cargo.toml` all green (your Task 5 test)
-- [ ] Matching quiz in `quizzes.md` answered (`&T` vs `&mut T`, borrow rules)
+## Your turn
+
+1. Finish the word-counting borrow: count spaces in a borrowed string so `count_spaces("a b c")` gives `2`.
+
+```rust,playground
+fn count_spaces(s: &str) -> usize {
+    // TODO: count how many ' ' characters are in s
+    0
+}
+
+fn main() {
+    println!("{}", count_spaces("a b c"));
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+2
+```
+
+2. Grow a borrowed string: make `shout` turn `"hey"` into `"HEY!!"` using `&mut`.
+
+```rust,playground
+fn shout(s: &mut String) {
+    // TODO: uppercase s, then push '!'
+}
+
+fn main() {
+    let mut word = String::from("hey");
+    shout(&mut word);
+    println!("{}", word);
+}
+```
+
+**Check:** After your fix, the output is exactly:
+```
+HEY!
+```
+
+## Take it to your machine
+
+The boxes above ran in your browser with text typed in code. On your machine, the same borrowing code runs in `src/main.rs`.
+
+```sh
+cargo run --manifest-path day-05-references-borrowing/Cargo.toml
+cargo test --manifest-path day-05-references-borrowing/Cargo.toml
+cargo fmt --check --manifest-path day-05-references-borrowing/Cargo.toml
+cargo clippy --all-targets --manifest-path day-05-references-borrowing/Cargo.toml -- -D warnings
+```
+
+Now do these steps in `src/main.rs`:
+
+1. Read the demo: `calculate_length(&s1)` and `divide_and_list(&numbers)` borrow without taking. Done when you can point at each `&` and say who owns what.
+2. Add a `&mut` demo: write `add_excitement(&mut s)` that appends `"!"` and print the result. Done when the run shows `Rust!`.
+3. Break it on purpose: in a scratch copy, make two live `&mut` borrows and read the E0499 error text. Done when you can explain the rule in one sentence.
+4. Convert `divide_all` to take `&[i32]` (a slice of any length) instead of `&[i32; 5]`. Done when the tests still pass with the same outputs.
+
+## Recap
+
+- Now you can lend a value to a function with `&` and still use it afterward.
+- Now you can borrow a whole list and read every element.
+- Now you can let a function change your value through `&mut`.
+- Now you can explain why only one mutable borrow may exist at a time.
+
+## Definition of Done
+
+- [ ] Every Try-it box runs; the compile-fail box shows E0499 as expected
+- [ ] Both Your turn exercises print their Check outputs
+- [ ] `cargo run --manifest-path day-05-references-borrowing/Cargo.toml` prints the full demo
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` are green for this day
+- [ ] Day 05 quiz in `quizzes.md` answered
+- [ ] Day 05 checked off in your progress tracker
 
 ## Resources
 
-- Rust Book Ch 4.2: <https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html>
-- `std::primitive::reference`: <https://doc.rust-lang.org/std/primitive.reference.html>
-- Rustlings (references): <https://github.com/rust-lang/rustlings>
-- Exercism Rust track: <https://exercism.org/tracks/rust>
+- Book Ch 4.2 (References and Borrowing): <https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html> — Read this section; the lesson follows the same order.
+- Explanations and examples are written for this course and follow *The Rust Programming Language* (Steve Klabnik & Carol Nichols), freely available under CC BY-SA 4.0 — see the link above.
+- Book Ch 4.3 (Slice Type): <https://doc.rust-lang.org/book/ch04-03-slices.html>
+
+## Stretch (optional)
+
+- Write `swap_words(s: &mut String)` that turns `"hello world"` into `"world hello"`.
+- Borrow one element of an array mutably with `&mut numbers[0]` and change it, then print the array.

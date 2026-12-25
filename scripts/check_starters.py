@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""CI gate: every Playground starter must compile standalone with rustc.
+"""CI gate: every playground fence starter must behave standalone with rustc.
 
-Extracts the same starters the site injects (scripts/playground_manifest.py)
-and compiles each with the repo toolchain (edition 2024). The intentional
-compile-error pilot (day-04-task-2) is reported as EXPECTED-FAIL and must
-indeed fail. Exit 1 on any unexpected result.
+- run fences: must compile (rustc --edition 2024)
+- compile_fail fences: must FAIL to compile (error is the lesson)
+- tests fences: compiled with --test AND executed; must pass
+
+Extracts exactly the starters the site injects (scripts/playground_manifest.py),
+so a broken snippet fails CI, not a learner. Exit 1 on any unexpected result.
 """
 import os, subprocess, sys, tempfile
 
@@ -12,34 +14,41 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import playground_manifest as pm
 
 
+def rustc(args, timeout=120):
+    return subprocess.run(['rustc', '--edition', '2024'] + args,
+                          capture_output=True, text=True, timeout=timeout)
+
+
 def main():
     failures = []
-    for day_dir in sorted(pm.TIER_A | set(pm.PILOTS)):
-        for ex in pm.exercises_for_day(day_dir):
-            with tempfile.TemporaryDirectory() as td:
-                src = os.path.join(td, 'starter.rs')
-                out = os.path.join(td, 'starter')
-                with open(src, 'w') as fh:
-                    fh.write(ex['starter'])
-                r = subprocess.run(
-                    ['rustc', '--edition', '2024', src, '-o', out],
-                    capture_output=True, text=True, timeout=120)
-            compiles = r.returncode == 0
-            if ex['expect'] == 'compile_error':
-                ok = not compiles
-                print(f"{ex['id']:24} {'OK (expected compile failure)' if ok else 'FAIL: unexpectedly compiled'}")
+    exercises = pm.all_exercises()
+    for ex in exercises:
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, 'starter.rs')
+            out = os.path.join(td, 'starter')
+            with open(src, 'w') as fh:
+                fh.write(ex['starter'])
+            if ex['mode'] == 'tests':
+                r = rustc(['--test', src, '-o', out])
+                if r.returncode == 0:
+                    run = subprocess.run([out], capture_output=True, text=True, timeout=30)
+                    ok = run.returncode == 0 and 'test result: ok' in run.stdout
+                    detail = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else run.stderr[:300]
+                else:
+                    ok, detail = False, r.stderr[:800]
+            elif ex['expect'] == 'compile_error':
+                r = rustc([src, '-o', out])
+                ok = r.returncode != 0
+                detail = 'expected compile failure' if ok else 'UNEXPECTEDLY COMPILED'
             else:
-                ok = compiles
-                print(f"{ex['id']:24} {'OK' if ok else 'FAIL'}")
-                if not ok:
-                    print(r.stderr[:2000])
+                r = rustc([src, '-o', out])
+                ok = r.returncode == 0
+                detail = '' if ok else r.stderr[:800]
+            print(f"{ex['id']:16} {'OK ' if ok else 'FAIL'} {detail}")
             if not ok:
                 failures.append(ex['id'])
-    if failures:
-        print(f'\n{len(failures)} starter(s) failed: {failures}')
-        return 1
-    print('\nAll Playground starters behave as expected.')
-    return 0
+    print(f'\n{len(exercises)} fences, {len(failures)} failure(s): {failures}')
+    return 1 if failures else 0
 
 
 if __name__ == '__main__':

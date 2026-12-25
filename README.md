@@ -96,12 +96,12 @@ ask *which model is this error about?* then open
 | 5 | Days 14–16 redo + **CHECKPOINT A** | Lifetimes wall: re-do failed tasks from memory, error-journal review, phase quizzed redo, one skipped Stretch | — (consolidation only) |
 | 6 | Days 17–21 | Testing (unit → integration/property/bench), minigrep ×2, files/paths/log I/O | **Build 3 / logparse P3:** plain/JSON formatters behind a trait |
 | 7 | Days 22–25 | Iterators, Cargo, macros, workspaces/features/build scripts | **Build 4 / logparse P4:** `--watch` tail with threads + `Arc<Mutex<Stats>>` |
-| 8 | Days 26–30 + **CHECKPOINT B** | Smart pointers, threads, shared state, OOP, patterns; checkpoint after Day 30 | (P4 hardening; checkpoint rebuilds minigrep from scratch) |
-| 9–10 | Days 31–38 + **CHECKPOINT C** | Modern std/Edition 2024, unsafe, TCP servers, async internals, `tracing`; checkpoint after Day 38 | **Build 5 / logparse P5:** `--serve` HTTP (`/stats`, `/lines?n=`) |
-| 11 | Days 40, 42–45 | Serde, Capstone 1 build, `axum`, `sqlx`, `clap` (Day 39 FFI/WASM is appendix-only) | **Build 6 begins:** config file, persistence design |
+| 8 | Days 26–30 + **CHECKPOINT B** | Smart pointers, threads, shared state, OOP, patterns; checkpoint after Day 22 | (P4 hardening; checkpoint rebuilds minigrep from scratch) |
+| 9–10 | Days 31–38 + **CHECKPOINT C** | Modern std/Edition 2024, unsafe, TCP servers, async internals, `tracing`; checkpoint after Day 40 | **Build 5 / logparse P5:** `--serve` HTTP (`/stats`, `/lines?n=`) |
+| 11 | Days 40, 42–45 | Serde, Capstone 1 build, `axum`, `sqlx`, `clap` (Day 35 FFI/WASM is appendix-only) | **Build 6 begins:** config file, persistence design |
 | 12 | Days 41, 46–47 | Capstone 1 design, Capstone 2 service design + full service | **logparse Capstone:** sqlx `stats.db`, `clap`/toml config, `tracing`, graceful shutdown |
 
-Day 39 (`day-39-ffi-wasm`) is a one-session **appendix survey** (optional).
+Day 35 (`day-35-ffi-wasm`) is a one-session **appendix survey** (optional).
 It is deliberately *off* the required path — it interrupts production-
 ecosystem momentum right before the capstones — but the day, its quiz, and
 its code all still work if you want the detour after Week 10.
@@ -111,11 +111,11 @@ its code all still work if you want the detour after Week 10.
 | After | You can… |
 |---|---|
 | Phase 1 (Day 07) | Write small programs; explain ownership/borrowing on a whiteboard; predict E0382/E0502 before compiling |
-| Phase 2 (Day 21) | Structure a multi-file CLI with enums, typed errors, tests, and real file I/O (minigrep-grade) |
-| Phase 3 (Day 32) | Read real crates: iterators, traits, macros, workspaces, smart pointers; reason about threads and shared state |
-| Phase 4 (Day 40) | Build async programs and TCP/HTTP servers; observe them with `tracing`; convert blocking code to async with justification |
-| Capstone 1 (Day 42) | Ship a tested CLI that persists JSON safely (design ADR → implementation) |
-| Phase 6 (Day 45) | Build a production HTTP API (`axum`), a SQLite layer (`sqlx`), and a `clap` CLI with config/env fallbacks |
+| Phase 2 (Day 31) | Structure a multi-file CLI with enums, typed errors, tests, and real file I/O (minigrep-grade) |
+| Phase 3 (Day 23) | Read real crates: iterators, traits, macros, workspaces, smart pointers; reason about threads and shared state |
+| Phase 4 (Day 36) | Build async programs and TCP/HTTP servers; observe them with `tracing`; convert blocking code to async with justification |
+| Capstone 1 (Day 45) | Ship a tested CLI that persists JSON safely (design ADR → implementation) |
+| Phase 6 (Day 43) | Build a production HTTP API (`axum`), a SQLite layer (`sqlx`), and a `clap` CLI with config/env fallbacks |
 | Capstone 2 (Day 47) | Compose all of it into a tested, observable service that shuts down gracefully — and extend `logparse` the same way |
 
 ### Learning map
@@ -129,19 +129,19 @@ flowchart LR
     subgraph W2["Weeks 3-5 · structuring + lifetimes wall"]
         D2["Days 08-16<br/>enums → generics → lifetimes"]
         B2["Build 2 · logparse P2<br/>filters + Stats"]
-        CA{{"CHECKPOINT A<br/>after Day 16"}}
+        CA{{"CHECKPOINT A<br/>after Day 29"}}
     end
     subgraph W3["Weeks 6-8 · engineering + concurrency wall"]
         D3["Days 17-25<br/>testing, minigrep, Cargo, macros"]
         D4["Days 26-30<br/>smart pointers, threads, OOP"]
         B3["Build 3 · P3 formatters"]
         B4["Build 4 · P4 --watch"]
-        CB{{"CHECKPOINT B<br/>after Day 30"}}
+        CB{{"CHECKPOINT B<br/>after Day 22"}}
     end
     subgraph W4["Weeks 9-10 · async wall"]
         D5["Days 31-38<br/>unsafe, TCP, async, tracing"]
         B5["Build 5 · P5 --serve"]
-        CC{{"CHECKPOINT C<br/>after Day 38"}}
+        CC{{"CHECKPOINT C<br/>after Day 40"}}
     end
     subgraph W5["Weeks 11-12 · production + capstones"]
         D6["Days 40, 42-45<br/>serde, axum, sqlx, clap"]
@@ -149,7 +149,7 @@ flowchart LR
         CAP2["Days 46-47<br/>Capstone 2: full service"]
         B6["logparse Capstone<br/>persisted HTTP service"]
     end
-    D39["Day 39 FFI/WASM<br/>(appendix, optional)"] -.-> W4
+    D39["Day 35 FFI/WASM<br/>(appendix, optional)"] -.-> W4
     W1 --> W2 --> W3 --> W4 --> W5
     D1 --> B1 --> D2 --> B2 --> CA --> D3 --> B3 --> D4 --> B4 --> CB --> D5 --> B5 --> CC --> D6 --> CAP1 --> CAP2
     CAP2 -.-> B6
@@ -167,12 +167,12 @@ learners plateau at "I read it once and understood it".
 cargo run --manifest-path day-07-structs-methods/Cargo.toml
 
 # Quality gate for a day — required green, every day
-cargo fmt --check --manifest-path day-14-generics-traits-lifetimes/Cargo.toml
-cargo clippy --all-targets --manifest-path day-14-generics-traits-lifetimes/Cargo.toml -- -D warnings
-cargo test --manifest-path day-17-testing/Cargo.toml
+cargo fmt --check --manifest-path day-12-generics-traits-lifetimes/Cargo.toml
+cargo clippy --all-targets --manifest-path day-12-generics-traits-lifetimes/Cargo.toml -- -D warnings
+cargo test --manifest-path day-13-testing/Cargo.toml
 
-# Day 25 is a workspace: add --workspace to clippy/test
-cargo test --workspace --manifest-path day-25-cargo-workspaces/Cargo.toml
+# Day 33 is a workspace: add --workspace to clippy/test
+cargo test --workspace --manifest-path day-33-cargo-workspaces/Cargo.toml
 
 # Whole-course status (fast DoD rollup; --gate also runs the gate per day)
 scripts/check_progress.sh
@@ -228,8 +228,8 @@ rust-interactive/
 │   ├── Cargo.toml          # edition 2024; deps only on Days 13,18,21,35–38,40,42–47
 │   ├── src/main.rs         # commented lesson demo + #[cfg(test)] tests
 │   └── README.md           # objectives, tasks w/ acceptance, DoD
-├── day-25-cargo-workspaces/   # the one workspace day (root package + core/ member)
-├── day-18-testing-in-depth/   # lib + bin + tests/ + benches/
+├── day-33-cargo-workspaces/   # the one workspace day (root package + core/ member)
+├── day-30-testing-in-depth/   # lib + bin + tests/ + benches/
 └── guessing_game/             # Book Ch. 2 extra (rand)
 ```
 
@@ -250,7 +250,7 @@ analysis that produced the 47.
 
 **Do I need to do the days in order?** Yes, with two exceptions: `logparse`
 build phases are *interleaved* with the days (run each build day right
-after its wall, per §4), and Day 39 (FFI/WASM) is an optional appendix you
+after its wall, per §4), and Day 35 (FFI/WASM) is an optional appendix you
 may skip entirely or take after Week 10.
 
 **I fell off at the lifetimes wall. Now what?** You hit the designed
@@ -297,53 +297,53 @@ per-day README checkboxes automatically.
 - [ ] **Day 08** — Enums and Pattern Matching (`match`) → [`day-08-enums-matching/`](day-08-enums-matching/)
 - [ ] **Day 09** — Packages, Crates, and Modules → [`day-09-modules/`](day-09-modules/)
 - [ ] **Day 10** — Common Collections (`Vec`, `String`, `HashMap`) → [`day-10-collections/`](day-10-collections/)
-- [ ] **Day 11** — Collections & Slice Algorithms (`VecDeque`, `BTreeMap`, `BinaryHeap`) → [`day-11-collections-algorithms/`](day-11-collections-algorithms/)
-- [ ] **Day 12** — Error Handling (`Result` vs `panic!`) → [`day-12-error-handling/`](day-12-error-handling/)
-- [ ] **Day 13** — Error Engineering (`thiserror` & `anyhow`) → [`day-13-error-engineering/`](day-13-error-engineering/)
-- [ ] **Day 14** — Generics, Traits, and Lifetimes → [`day-14-generics-traits-lifetimes/`](day-14-generics-traits-lifetimes/)
-- [ ] **Day 15** — Idiomatic Trait Implementations → [`day-15-idiomatic-traits/`](day-15-idiomatic-traits/)
-- [ ] **Day 16** — Advanced Generics, Lifetimes & Type-Level Rust → [`day-16-advanced-generics-lifetimes/`](day-16-advanced-generics-lifetimes/)
-- [ ] **Day 17** — Writing Automated Tests → [`day-17-testing/`](day-17-testing/)
-- [ ] **Day 18** — Testing in Depth (integration, doc, property, bench) → [`day-18-testing-in-depth/`](day-18-testing-in-depth/)
-- [ ] **Day 19** — I/O Project: minigrep (Part 1) → [`day-19-minigrep/`](day-19-minigrep/)
-- [ ] **Day 20** — I/O Project: minigrep refactor (Part 2) → [`day-20-minigrep-refactor/`](day-20-minigrep-refactor/)
-- [ ] **Day 21** — Files, Paths, I/O & Log Parsing → [`day-21-files-paths-io/`](day-21-files-paths-io/)
+- [ ] **Day 26** — Collections & Slice Algorithms (`VecDeque`, `BTreeMap`, `BinaryHeap`) → [`day-26-collections-algorithms/`](day-26-collections-algorithms/)
+- [ ] **Day 11** — Error Handling (`Result` vs `panic!`) → [`day-11-error-handling/`](day-11-error-handling/)
+- [ ] **Day 27** — Error Engineering (`thiserror` & `anyhow`) → [`day-27-error-engineering/`](day-27-error-engineering/)
+- [ ] **Day 12** — Generics, Traits, and Lifetimes → [`day-12-generics-traits-lifetimes/`](day-12-generics-traits-lifetimes/)
+- [ ] **Day 28** — Idiomatic Trait Implementations → [`day-28-idiomatic-traits/`](day-28-idiomatic-traits/)
+- [ ] **Day 29** — Advanced Generics, Lifetimes & Type-Level Rust → [`day-29-advanced-generics-lifetimes/`](day-29-advanced-generics-lifetimes/)
+- [ ] **Day 13** — Writing Automated Tests → [`day-13-testing/`](day-13-testing/)
+- [ ] **Day 30** — Testing in Depth (integration, doc, property, bench) → [`day-30-testing-in-depth/`](day-30-testing-in-depth/)
+- [ ] **Day 14** — I/O Project: minigrep (Part 1) → [`day-14-minigrep/`](day-14-minigrep/)
+- [ ] **Day 15** — I/O Project: minigrep refactor (Part 2) → [`day-15-minigrep-refactor/`](day-15-minigrep-refactor/)
+- [ ] **Day 31** — Files, Paths, I/O & Log Parsing → [`day-31-files-paths-io/`](day-31-files-paths-io/)
 
 ### Phase 3 — Advanced Rust (Book Ch 13–19)
 
-- [ ] **Day 22** — Functional Features: Closures & Iterators → [`day-22-closures-iterators/`](day-22-closures-iterators/)
-- [ ] **Day 23** — More about Cargo and Crates.io → [`day-23-cargo-crates/`](day-23-cargo-crates/)
-- [ ] **Day 24** — Macros: `macro_rules!` to Proc Macros → [`day-24-macros/`](day-24-macros/)
-- [ ] **Day 25** — Cargo Workspaces, Features & Build Scripts → [`day-25-cargo-workspaces/`](day-25-cargo-workspaces/)
-- [ ] **Day 26** — Smart Pointers (`Box`, `Rc`, `RefCell`) → [`day-26-smart-pointers/`](day-26-smart-pointers/)
-- [ ] **Day 27** — Fearless Concurrency (Threads, Channels) → [`day-27-concurrency-threads/`](day-27-concurrency-threads/)
-- [ ] **Day 28** — Shared-State Concurrency (`Arc`, `Mutex`, atomics) → [`day-28-shared-state/`](day-28-shared-state/)
-- [ ] **Day 29** — Object-Oriented Features of Rust → [`day-29-oop-features/`](day-29-oop-features/)
-- [ ] **Day 30** — Pattern Matching Deep Dive → [`day-30-patterns-matching/`](day-30-patterns-matching/)
-- [ ] **Day 31** — Modern std & Edition 2024 → [`day-31-modern-std-edition/`](day-31-modern-std-edition/)
-- [ ] **Day 32** — Advanced Features (Unsafe, Advanced Traits/Types) → [`day-32-advanced-unsafe/`](day-32-advanced-unsafe/)
+- [ ] **Day 16** — Functional Features: Closures & Iterators → [`day-16-closures-iterators/`](day-16-closures-iterators/)
+- [ ] **Day 17** — More about Cargo and Crates.io → [`day-17-cargo-crates/`](day-17-cargo-crates/)
+- [ ] **Day 32** — Macros: `macro_rules!` to Proc Macros → [`day-32-macros/`](day-32-macros/)
+- [ ] **Day 33** — Cargo Workspaces, Features & Build Scripts → [`day-33-cargo-workspaces/`](day-33-cargo-workspaces/)
+- [ ] **Day 18** — Smart Pointers (`Box`, `Rc`, `RefCell`) → [`day-18-smart-pointers/`](day-18-smart-pointers/)
+- [ ] **Day 19** — Fearless Concurrency (Threads, Channels) → [`day-19-concurrency-threads/`](day-19-concurrency-threads/)
+- [ ] **Day 20** — Shared-State Concurrency (`Arc`, `Mutex`, atomics) → [`day-20-shared-state/`](day-20-shared-state/)
+- [ ] **Day 21** — Object-Oriented Features of Rust → [`day-21-oop-features/`](day-21-oop-features/)
+- [ ] **Day 22** — Pattern Matching Deep Dive → [`day-22-patterns-matching/`](day-22-patterns-matching/)
+- [ ] **Day 34** — Modern std & Edition 2024 → [`day-34-modern-std-edition/`](day-34-modern-std-edition/)
+- [ ] **Day 23** — Advanced Features (Unsafe, Advanced Traits/Types) → [`day-23-advanced-unsafe/`](day-23-advanced-unsafe/)
 
 ### Phase 4 — Networked, Async & Ecosystem (Book Ch 20–21 + ecosystem)
 
-- [ ] **Day 33** — Web Server, Single-Threaded (Part 1) → [`day-33-web-server-single/`](day-33-web-server-single/)
-- [ ] **Day 34** — Web Server, Multithreaded Pool (Part 2) → [`day-34-web-server-multithread/`](day-34-web-server-multithread/)
-- [ ] **Day 35** — Async Rust (`tokio`, `async`/`await`) → [`day-35-async-tokio/`](day-35-async-tokio/)
-- [ ] **Day 36** — Async Internals (`Future`, `Pin`, `Stream`) → [`day-36-async-internals/`](day-36-async-internals/)
-- [ ] **Day 37** — Async Patterns (channels, shutdown, supervision) → [`day-37-async-patterns/`](day-37-async-patterns/)
-- [ ] **Day 38** — Observability with `tracing` → [`day-38-tracing-observability/`](day-38-tracing-observability/)
-- [ ] **Day 39** — FFI & WebAssembly intro → [`day-39-ffi-wasm/`](day-39-ffi-wasm/) *(Appendix — optional survey, off the required path; see §4)*
-- [ ] **Day 40** — External Crates in Practice (Serde) → [`day-40-serde-json/`](day-40-serde-json/)
+- [ ] **Day 24** — Web Server, Single-Threaded (Part 1) → [`day-24-web-server-single/`](day-24-web-server-single/)
+- [ ] **Day 25** — Web Server, Multithreaded Pool (Part 2) → [`day-25-web-server-multithread/`](day-25-web-server-multithread/)
+- [ ] **Day 37** — Async Rust (`tokio`, `async`/`await`) → [`day-37-async-tokio/`](day-37-async-tokio/)
+- [ ] **Day 38** — Async Internals (`Future`, `Pin`, `Stream`) → [`day-38-async-internals/`](day-38-async-internals/)
+- [ ] **Day 39** — Async Patterns (channels, shutdown, supervision) → [`day-39-async-patterns/`](day-39-async-patterns/)
+- [ ] **Day 40** — Observability with `tracing` → [`day-40-tracing-observability/`](day-40-tracing-observability/)
+- [ ] **Day 35** — FFI & WebAssembly intro → [`day-35-ffi-wasm/`](day-35-ffi-wasm/) *(Appendix — optional survey, off the required path; see §4)*
+- [ ] **Day 36** — External Crates in Practice (Serde) → [`day-36-serde-json/`](day-36-serde-json/)
 
 ### Phase 5 — Capstone 1: CLI Task Tracker
 
-- [ ] **Day 41** — Capstone 1: Task-Tracker Design & Scaffold → [`day-41-capstone-design/`](day-41-capstone-design/)
-- [ ] **Day 42** — Capstone 1: Persistence & Polish → [`day-42-capstone-build/`](day-42-capstone-build/)
+- [ ] **Day 44** — Capstone 1: Task-Tracker Design & Scaffold → [`day-44-capstone-design/`](day-44-capstone-design/)
+- [ ] **Day 45** — Capstone 1: Persistence & Polish → [`day-45-capstone-build/`](day-45-capstone-build/)
 
 ### Phase 6 — Production Ecosystem
 
-- [ ] **Day 43** — HTTP Services with `axum` → [`day-43-axum-http-service/`](day-43-axum-http-service/)
-- [ ] **Day 44** — Persistence with `sqlx` + SQLite → [`day-44-sqlx-persistence/`](day-44-sqlx-persistence/)
-- [ ] **Day 45** — Production CLIs with `clap` → [`day-45-clap-cli/`](day-45-clap-cli/)
+- [ ] **Day 41** — HTTP Services with `axum` → [`day-41-axum-http-service/`](day-41-axum-http-service/)
+- [ ] **Day 42** — Persistence with `sqlx` + SQLite → [`day-42-sqlx-persistence/`](day-42-sqlx-persistence/)
+- [ ] **Day 43** — Production CLIs with `clap` → [`day-43-clap-cli/`](day-43-clap-cli/)
 
 ### Phase 7 — Capstone 2: Production Service
 
@@ -354,13 +354,13 @@ per-day README checkboxes automatically.
 ### Build days — logparse (see logparse/README.md)
 
 - [ ] **Build 1** — logparse Phase 1: args + count (after Day 07)
-- [ ] **Build 2** — logparse Phase 2: filters + Stats (after Day 16)
-- [ ] **CHECKPOINT A** — lifetimes consolidation (after Day 16)
-- [ ] **Build 3** — logparse Phase 3: formatters + JSON (after Day 25)
-- [ ] **Build 4** — logparse Phase 4: `--watch` threads (after Day 30)
-- [ ] **CHECKPOINT B** — concurrency consolidation (after Day 30)
-- [ ] **Build 5** — logparse Phase 5: `--serve` HTTP (after Day 38)
-- [ ] **CHECKPOINT C** — async consolidation (after Day 38)
+- [ ] **Build 2** — logparse Phase 2: filters + Stats (after Day 29)
+- [ ] **CHECKPOINT A** — lifetimes consolidation (after Day 29)
+- [ ] **Build 3** — logparse Phase 3: formatters + JSON (after Day 33)
+- [ ] **Build 4** — logparse Phase 4: `--watch` threads (after Day 22)
+- [ ] **CHECKPOINT B** — concurrency consolidation (after Day 22)
+- [ ] **Build 5** — logparse Phase 5: `--serve` HTTP (after Day 40)
+- [ ] **CHECKPOINT C** — async consolidation (after Day 40)
 - [ ] **Build 6 / Capstone** — logparse Phase 6: persisted HTTP service (after Day 47)
 
 ## 9. Resources
@@ -370,10 +370,10 @@ per-day README checkboxes automatically.
 - [Comprehensive Rust](https://google.github.io/comprehensive-rust/) — second perspective + exercises
 - [Let's Get Rusty](https://www.youtube.com/@letsgetrusty) — video explainers
 - [Exercism Rust track](https://exercism.org/tracks/rust) / [Rust by Example](https://doc.rust-lang.org/rust-by-example/)
-- [Tokio tutorial](https://tokio.rs/tokio/tutorial) (Days 35–37) · [Serde](https://serde.rs/) (Day 40)
-- [axum](https://docs.rs/axum/latest/axum/) (Day 43) · [sqlx](https://github.com/launchbadge/sqlx) (Day 44)
-- [tracing](https://docs.rs/tracing/latest/tracing/) (Day 38) · [clap](https://docs.rs/clap/latest/clap/) (Day 45)
-- [proptest](https://proptest-rs.github.io/proptest/intro.html) and [Criterion](https://bheisler.github.io/criterion.rs/book/criterion_rs.html) (Day 18)
+- [Tokio tutorial](https://tokio.rs/tokio/tutorial) (Days 35–37) · [Serde](https://serde.rs/) (Day 36)
+- [axum](https://docs.rs/axum/latest/axum/) (Day 41) · [sqlx](https://github.com/launchbadge/sqlx) (Day 42)
+- [tracing](https://docs.rs/tracing/latest/tracing/) (Day 40) · [clap](https://docs.rs/clap/latest/clap/) (Day 43)
+- [proptest](https://proptest-rs.github.io/proptest/intro.html) and [Criterion](https://bheisler.github.io/criterion.rs/book/criterion_rs.html) (Day 30)
 - Local references: [`docs/CHEAT-SHEET.md`](docs/CHEAT-SHEET.md) (one-pager) ·
   [`docs/ERROR-DECODER.md`](docs/ERROR-DECODER.md) (compiler errors) ·
   [`docs/ERROR-JOURNAL.md`](docs/ERROR-JOURNAL.md) (your error log)
